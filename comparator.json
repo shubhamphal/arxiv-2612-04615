@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv261204615.kloostermanLucas_norm_identity",
+    "Arxiv261204615.kloostermanLucas_abs_lt",
+    "Arxiv261204615.diffSpectrum_odd_param",
+    "Arxiv261204615.diffSpectrum_odd",
+    "Arxiv261204615.diffSpectrum_odd_galoisField",
+    "Arxiv261204615.carlitz_kloosterman_recurrence",
+    "Arxiv261204615.binaryKloosterman_f4_ext",
+    "Arxiv261204615.elliptic_f4_point_count",
+    "Arxiv261204615.carlitz_cubic_trace_sum",
+    "Arxiv261204615.diffSpectrum_even_cube",
+    "Arxiv261204615.diffSpectrum_even_noncube",
+    "Arxiv261204615.diffUniformity_complete",
+    "Arxiv261204615.dicksonFive_bijective_odd",
+    "Arxiv261204615.invQuinticParam_strictly_two_to_one_odd",
+    "Arxiv261204615.hermite_power_sum_even",
+    "Arxiv261204615.invQuinticParam_bijective_iff",
+    "Arxiv261204615.walsh_fourth_moment_odd",
+    "Arxiv261204615.walsh_fourth_moment_even",
+    "Arxiv261204615.second_deriv_zero_count_odd"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

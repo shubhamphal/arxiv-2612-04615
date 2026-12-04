@@ -1,0 +1,1036 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\ind}{\mathrm{ind}}
+\newcommand{\leandecl}[1]{{\small\texttt{#1}}}
+
+\title[Differential Spectra of Quintic Perturbations of the Inverse]{Complete Differential Spectra, Mapping Properties, and\\Walsh Moments of Quintic Perturbations of the Binary Inverse}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11T71; Secondary 11L05, 11T06, 11T23, 94A60.}
+\keywords{Differential spectrum, differential uniformity, inverse function, finite fields of characteristic two, binary Kloosterman sums, Carlitz cubic exponential sums, Dickson polynomials, two-to-one mappings, Hermite criterion, Walsh--Hadamard moments}
+
+\begin{document}
+
+\begin{abstract}
+Let $K$ be a finite field of cardinality $2^m$ and consider the quintic perturbation
+$f_a(x) = x^{2^m - 2} + a x^5$ of the binary inverse function, with $a \in K^*$ and convention
+$0^{2^m - 2} = 0$ for $m \ge 2$. In a December 2, 2026 preprint on differentially $4$-uniform
+polynomial perturbations of the inverse function, Marco Calderini observed computationally that for
+$a = 1$ and odd $m$ the differential spectrum $(\omega_0, \omega_2, \omega_4)$ obeys a closed
+formula (Remark~8.10), posed proving this formula for all odd $m$ alongside determining the
+nonlinearity as Open Problem~5 (Section~10.1), and recorded computational evidence that $f_a$ fails
+to permute $K$ in small even dimensions even for non-cube coefficients (Section~9). We resolve the
+differential-spectrum and permutation problems for all dimensions $m \ge 2$ and all $a \in K^*$,
+and derive exact structural and spectral consequences. First, for every odd $m \ge 3$ and every
+$a \in K^*$, $f_a$ has the three-valued differential spectrum
+$\omega_0 = 2^{m-2}(5 \cdot 2^{m-1} - 3)$, $\omega_2 = 2^{2m-2}$, and
+$\omega_4 = 2^{m-2}(2^{m-1} - 1)$, proving Remark~8.10 for all odd $m$. Second, introducing the
+Kloosterman--Lucas sequence $U_0 = 2$, $U_1 = -1$, $U_{k+2} = -U_{k+1} - 4 U_k$, giving a
+self-contained proof of Carlitz's second-order binary Kloosterman extension recurrence via formal
+polynomial Euler products, and combining the evaluation $k(K; w) = (-1)^{k+1} U_k$ at primitive
+elements $w$ of $\F_4$ with Carlitz's cubic trace sums and a hybrid Artin--Schreier--Kummer sum, we
+determine the exact four-valued differential spectrum $(\omega_0, \omega_2, \omega_4, \omega_6)$ of
+$f_a$ for every even $m = 2k \ge 2$ in both the cube and non-cube regimes; consequently
+$\delta(f_a) = 4$ holds for $m \ge 2$ if and only if $m$ is odd, $m = 2$, or
+$(m = 4 \text{ and } a \in (K^*)^3)$, and $\delta(f_a) = 6$ otherwise. Third, via the fifth Dickson
+permutation and the monomial Hermite sum $\sum_{x \in K} f_a(x)^{4^k - 7} = a^{2(4^k - 1)/3 - 1}$
+($k \ge 2$), we prove that $f_a$ is strictly two-to-one for all odd $m \ge 3$ and, for $m \ge 2$,
+permutes $K$ if and only if $m = 2$ and $a \notin (K^*)^3$. Fourth, we compute the exact fourth
+Walsh--Hadamard moments for all $m \ge 2$ (yielding
+$\max_{u \in K,\, v \in K^*} W_{f_a}(u, v)^2 \ge 3 \cdot 2^m$ for odd $m \ge 3$) and the count
+$2^m(2^m - 2)$ of vanishing nontrivial second-order derivatives for odd $m \ge 3$, while a closed
+formula for the nonlinearity in general odd dimension remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Background and origin of the problem}\label{subsec:bg}
+
+Following Biham and Shamir~\cite{biham1991} and Nyberg~\cite{nyberg1994}, the resistance of a
+vectorial Boolean function $f : K \to K$ on a finite field $K$ of cardinality $q = 2^m$ to
+differential cryptanalysis is governed by the derivative equation $f(x + d) + f(x) = b$ for nonzero
+input differences $d \in K^*$ and output differences $b \in K$. Writing
+\begin{equation}\label{eq:diff-defs}
+\delta_f(d, b) = \bigl|\{x \in K : f(x + d) + f(x) = b\}\bigr|, \qquad
+\omega_i(f) = \bigl|\{(d, b) \in K^* \times K : \delta_f(d, b) = i\}\bigr|,
+\end{equation}
+the differential uniformity of $f$ is $\delta(f) = \max_{d \in K^*,\, b \in K} \delta_f(d, b)$, and
+the tuple $(\omega_i(f))_{i \ge 0}$ is the differential spectrum of $f$; see Blondeau, Canteaut,
+and Charpin~\cite{blondeau2010} and Carlet~\cite[Chapter~11]{carlet2021}. Since $x \mapsto x + d$
+is a fixed-point-free involution on each solution set in characteristic two, $\delta_f(d, b)$ is
+always even, so $\delta(f) \ge 2$ for $m \ge 1$; functions attaining $\delta(f) = 2$ are called
+almost perfect nonlinear, while functions with $\delta(f) = 4$ are differentially $4$-uniform and
+play a central role in block-cipher design~\cite{calderini2021,carlet2021,nyberg1994}.
+
+For $m \ge 2$, the patched inverse map $\mathrm{Inv}(x) = x^{2^m - 2}$ on $K$ (taking
+$0^{2^m - 2} = 0$, and $x^{-1}$ for $x \in K^*$) achieves $\delta(\mathrm{Inv}) = 2$ when $m$ is
+odd and $\delta(\mathrm{Inv}) = 4$ when $m$ is even~\cite{nyberg1994}. Polynomial perturbations of
+the form $x^{2^m - 2} + g(x)$ were studied by Leander and Rodier~\cite{leander2011} as a boundary
+regime for almost perfect nonlinear functions (showing that non-affine $g$ of low degree cannot
+retain $\delta = 2$ in large dimension) and by Calderini~\cite{calderini2021,calderini2026} as a
+structured source of differentially $4$-uniform mappings.
+
+In the preprint \emph{On the Differential 4-Uniformity of Polynomial Perturbations of the Inverse
+Function} (December 2, 2026)~\cite{calderini2026}, Marco Calderini studies binomial and low-degree
+polynomial perturbations $f_a(x) = x^{2^m - 2} + a x^s$ over $K = \F_{2^m}$. In Section~8
+of~\cite{calderini2026}, devoted to perturbations of degree at most five and in particular the
+quintic family
+\begin{equation}\label{eq:fa-def}
+f_a(x) = x^{2^m - 2} + a x^5, \qquad f_1(x) = x^{2^m - 2} + x^5
+\qquad (x \in K,\; a \in K^*),
+\end{equation}
+Calderini rules out six solutions to $f_a(x + d) + f_a(x) = b$ in odd dimension via a cubic
+reduction and the odd-dimension trace condition $\Tr_K(1) = 1$ (Lemma~8.1, Corollary~8.2, and
+Theorem~8.7 of~\cite{calderini2026}), establishes linear equivalence among all $f_a$ ($a \in K^*$)
+when $m$ is odd together with cubic-coset behavior in even dimension (Proposition~8.8
+of~\cite{calderini2026}), and observes computationally in Remark~8.10 of~\cite{calderini2026} (for
+$m \in \{3, 5, 7, 9\}$) that for odd $m$ the function $f_1$ has the differential spectrum
+\begin{equation}\label{eq:rem810}
+\omega_2(f_1) = 2^{2m-2}, \quad
+\omega_4(f_1) = 2^{m-2}(2^{m-1} - 1), \quad
+\omega_0(f_1) = (2^m - 1) 2^m - \omega_2(f_1) - \omega_4(f_1),
+\end{equation}
+with $\omega_i(f_1) = 0$ for all $i \notin \{0, 2, 4\}$. In Section~10.1, Open Problem~5
+of~\cite{calderini2026}, Calderini poses the problem of proving the differential-spectrum
+formula~\eqref{eq:rem810} for all odd $m$ and determining the nonlinearity of $f_1$. Moreover, in
+Section~9 of~\cite{calderini2026}, Calderini notes that in even dimension $m = 2k$ the map $f_a$
+cannot permute $K$ when $a$ is a cube (since $f_a$ vanishes at both $0$ and a nonzero sixth root of
+$a^{-1}$), and verifies computationally for $m \in \{4, 6, 8\}$ that $f_a$ also fails to permute
+$K$ when $a$ is a non-cube.
+
+\subsection{Summary of main theorems}\label{subsec:main}
+
+Throughout this article, $K$ denotes a finite field of cardinality $q = 2^m$ (so $K$ has
+characteristic two), $\Tr_K : K \to \F_2$ denotes the absolute trace
+$\Tr_{K/\F_2}(x) = \sum_{j=0}^{m-1} x^{2^j}$, and $\psi_K(x) = (-1)^{\Tr_K(x)} \in \{\pm 1\}$
+denotes the canonical additive character of $K$.
+
+Our first main result resolves the differential-spectrum conjecture of Remark~8.10 and Open
+Problem~5 of~\cite{calderini2026} for all odd $m \ge 3$ and every nonzero parameter $a \in K^*$.
+
+\begin{theorem}[Odd-dimension differential spectrum]\label{thm:odd}
+Let $m \ge 3$ be an odd integer, let $K$ be a finite field with $|K| = 2^m$, and let $a \in K^*$.
+Then the differential spectrum~\eqref{eq:diff-defs} of $f_a(x) = x^{2^m - 2} + a x^5$ is
+independent of $a$ and is given by
+\begin{equation}\label{eq:odd-spec}
+\omega_0(f_a) = 2^{m-2}(5 \cdot 2^{m-1} - 3), \qquad
+\omega_2(f_a) = 2^{2m-2}, \qquad
+\omega_4(f_a) = 2^{m-2}(2^{m-1} - 1),
+\end{equation}
+with $\omega_i(f_a) = 0$ for every $i \notin \{0, 2, 4\}$. In particular, taking $a = 1$
+proves~\eqref{eq:rem810}, since
+$(2^m - 1) 2^m - 2^{2m-2} - 2^{m-2}(2^{m-1} - 1) = 2^{m-2}(5 \cdot 2^{m-1} - 3)$, and the result
+is concretely instantiated on $\mathrm{GF}(2^m)$ for every odd $m \ge 3$.
+\end{theorem}
+
+Our second main result treats all even dimensions $m = 2k \ge 2$ ($|K| = 4^k$), where the spectrum
+is four-valued on $\{0, 2, 4, 6\}$, splits along the cube subgroup
+$(K^*)^3 = \{y^3 : y \in K^*\}$, and couples the sign-alternating power $t_k = (-2)^k$ governing
+Carlitz's cubic trace sums with the Kloosterman--Lucas sequence $(U_k)_{k \ge 0}$ defined by
+\begin{equation}\label{eq:Uk-def}
+U_0 = 2, \qquad U_1 = -1, \qquad U_{k+2} = -U_{k+1} - 4 U_k \qquad (k \ge 0).
+\end{equation}
+
+\begin{theorem}[Even-dimension differential spectra]\label{thm:even}
+Let $k \ge 1$ be an integer, let $K$ be a finite field with $|K| = 4^k$, let $a \in K^*$, and write
+$t_k = (-2)^k$ and $U_k$ as in~\eqref{eq:Uk-def}. Then $\omega_i(f_a) = 0$ for every
+$i \notin \{0, 2, 4, 6\}$.
+\begin{enumerate}
+\item[\textup{(a)}] If $a \in (K^*)^3$ is a cube, then
+  \begin{equation}\label{eq:even-cube}
+  \begin{aligned}
+  12 \, \omega_0(f_a) &= 7 \cdot 16^k + 6 t_k U_k + 2 t_k - 12, \\
+  8 \, \omega_2(f_a) &= 3 \cdot 16^k - 12 \cdot 4^k - 6 t_k U_k - 6 t_k, \\
+  \omega_4(f_a) &= 2^{2k-1} + t_k + 3, \\
+  24 \, \omega_6(f_a) &= 16^k + 6 t_k U_k - 10 t_k - 48.
+  \end{aligned}
+  \end{equation}
+\item[\textup{(b)}] If $a \notin (K^*)^3$ is a non-cube, then
+  \begin{equation}\label{eq:even-noncube}
+  \begin{aligned}
+  12 \, \omega_0(f_a) &= 7 \cdot 16^k - 3 t_k U_k - t_k, \\
+  8 \, \omega_2(f_a) &= 3 \cdot 16^k - 12 \cdot 4^k + 3 t_k U_k + 3 t_k, \\
+  \omega_4(f_a) &= 2^{2k-1} + (-2)^{k-1}, \\
+  24 \, \omega_6(f_a) &= 16^k - 3 t_k U_k + 5 t_k.
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+To establish Theorem~\ref{thm:even} without external exponential-sum inputs, we prove from first
+principles the discriminant-$-15$ norm identity and strict Hasse--Weil bound $|U_k| < 2 \cdot 2^k$
+for $k \ge 1$; Carlitz's second-order recurrence~\cite{carlitz1969} for the punctured binary
+Kloosterman sum $k(L; a) = \sum_{x \in L^*} \psi_L(x + a x^{-1})$ across arbitrary finite
+extensions of any finite field $F$ of characteristic two; the exact evaluation
+$k(K; w) = (-1)^{k+1} U_k$ and projective elliptic point count $|E_w(K)| = 4^k + 1 - U_k$ for
+$E_w : y^2 + x y = x^3 + w x^2 + w^2$ at roots $w \in K$ of $w^2 + w = 1$ (cf. Lachaud and
+Wolfmann~\cite{lachaud1990}); and Carlitz's cubic trace sums~\cite{carlitz1979}
+$\sum_{x \in K} \psi_K(x^3) = -2(-2)^k$ and $\sum_{x \in K} \psi_K(a x^3) = (-2)^k$ for non-cubes
+$a$.
+
+Combining Theorems~\ref{thm:odd} and~\ref{thm:even} with $|U_k| < 2 \cdot 2^k$ classifies the
+differential uniformity of $f_a$ across all dimensions $m \ge 2$ and all $a \in K^*$, including the
+sporadic vanishing $\omega_6(f_a) = 0$ at $m = 4$ for cubes $a$ (where
+$16^2 + 6 \cdot 4 \cdot (-7) - 10 \cdot 4 - 48 = 256 - 168 - 40 - 48 = 0$, whereas for non-cubes at
+$m = 4$ one has $24 \, \omega_6(f_a) = 256 + 84 + 20 = 360$, so $\omega_6(f_a) = 15$).
+
+\begin{theorem}[Complete differential uniformity classification]\label{thm:unif}
+Let $m \ge 2$, let $K$ be a finite field with $|K| = 2^m$, and let $a \in K^*$. Then
+$\delta(f_a) \in \{4, 6\}$, with
+\begin{equation}\label{eq:unif-iff}
+\delta(f_a) = 4 \iff \bigl(m \text{ is odd}\bigr) \lor (m = 2)
+\lor \bigl(m = 4 \land a \in (K^*)^3\bigr),
+\end{equation}
+and $\delta(f_a) = 6$ in all remaining cases (namely $m = 4$ with $a \notin (K^*)^3$, and every
+even $m \ge 6$ for all $a \in K^*$). When $m = 1$, definition~\eqref{eq:fa-def} with $0^0 = 1$
+gives $f_1(x) = x^0 + x^5 = 1 + x$ on $\F_2$ (while $x^{-1} + x^5 = 0$ under $0^{-1} = 0$), yielding
+$\delta = 2$ in either convention.
+\end{theorem}
+
+Our third group of results determines the global fiber geometry and permutation behavior of $f_a$
+for every $m \ge 2$ and $a \in K^*$, resolving the even-degree non-permutation observation of
+Section~9 of~\cite{calderini2026} for all even $m \ge 4$. Recall the fifth binary Dickson
+polynomial $D_5(w) = w^5 + w^3 + w$ (see Lidl and Niederreiter~\cite[Chapter~7]{lidl1997}) and the
+study of two-to-one mappings over finite fields (Mesnager and Qu~\cite{mesnager2019}).
+
+\begin{theorem}[Fiber structure, Hermite invariant, and permutation classification]\label{thm:perm}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] For every odd $m \ge 1$ and $|K| = 2^m$, the Dickson polynomial
+  $D_5(w) = w^5 + w^3 + w$ is a bijection $K \to K$.
+\item[\textup{(b)}] For every odd $m \ge 3$, $|K| = 2^m$, and $a \in K^*$, the map $f_a$ is
+  strictly two-to-one: every fiber $f_a^{-1}(y)$ has cardinality $0$ or $2$, the image $f_a(K)$ has
+  cardinality $2^{m-1}$, and there exists a fixed-point-free involution $g : K \to K$ satisfying
+  $g(g(x)) = x$, $g(x) \ne x$, and $f_a(g(x)) = f_a(x)$ for all $x \in K$.
+\item[\textup{(c)}] For every integer $k \ge 2$, $|K| = 4^k$, and every $a \in K$ (with $m = 2k$),
+  \begin{equation}\label{eq:hermite}
+  \sum_{x \in K} f_a(x)^{4^k - 7} = a^{2(4^k - 1)/3 - 1}.
+  \end{equation}
+\item[\textup{(d)}] For every $m \ge 2$, $|K| = 2^m$, and $a \in K^*$, the map $f_a$ in~\eqref{eq:fa-def}
+  is a bijection $K \to K$ if and only if $m = 2$ and $a \notin (K^*)^3$.
+\end{enumerate}
+\end{theorem}
+
+Our fourth group of results derives the exact fourth Walsh--Hadamard moments of $f_a$ in both
+parities via the Chabaud--Vaudenay moment relation~\cite{carlet1998,chabaud1995}, together with the
+resulting lower bound on the peak squared Walsh coefficient and the exact count of vanishing
+nontrivial second-order derivatives in odd dimension.
+
+\begin{theorem}[Fourth Walsh--Hadamard moments and second-order derivatives]\label{thm:walsh}
+For $f : K \to K$ and $(u, v) \in K \times K$, put
+$W_f(u, v) = \sum_{x \in K} \psi_K(u x + v f(x))$.
+\begin{enumerate}
+\item[\textup{(a)}] For every odd $m \ge 3$, $|K| = 2^m$, and $a \in K^*$,
+  \begin{equation}\label{eq:walsh-odd}
+  \sum_{(u, v) \in K \times K} W_{f_a}(u, v)^4 - 2^{4m}
+  = \sum_{u \in K} \sum_{v \in K^*} W_{f_a}(u, v)^4 = 2^{3m}(3 \cdot 2^m - 4),
+  \end{equation}
+  and there exists $(u, v) \in K \times K^*$ such that $W_{f_a}(u, v)^2 \ge 3 \cdot 2^m$. Moreover,
+  the set of ordered triples $(c, d, x) \in K^3$ with $c \ne 0$, $d \ne 0$, $c \ne d$, and
+  $f_a(x) + f_a(x + c) + f_a(x + d) + f_a(x + c + d) = 0$ has cardinality $2^m(2^m - 2)$.
+\item[\textup{(b)}] For every integer $k \ge 1$, $|K| = 4^k$, and $a \in K^*$ (with $m = 2k$ and
+  $t_k = (-2)^k$),
+  \begin{equation}\label{eq:walsh-even}
+  \sum_{(u, v) \in K \times K} W_{f_a}(u, v)^4 - 4^{4k} = \begin{cases}
+  16^k \bigl(3 \cdot 16^k + 2 \cdot 4^k + 6 t_k U_k - 2 t_k - 24\bigr) & \text{if } a \in (K^*)^3, \\
+  16^k \bigl(3 \cdot 16^k + 2 \cdot 4^k - 3 t_k U_k + t_k\bigr) & \text{if } a \notin (K^*)^3.
+  \end{cases}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope regarding Open Problem~5 of~\cite{calderini2026}]\label{rem:scope}
+Theorem~\ref{thm:odd} proves Remark~8.10 of~\cite{calderini2026} unconditionally for all odd
+$m \ge 3$ and all $a \in K^*$, settling the differential-spectrum portion of Open Problem~5 in
+Section~10.1 of~\cite{calderini2026}. For the nonlinearity
+$\mathrm{nl}(f_a) = 2^{m-1} - \frac{1}{2} \max_{u \in K,\, v \in K^*} |W_{f_a}(u, v)|$,
+Theorem~\ref{thm:walsh}(a) implies the universal upper bound
+$\mathrm{nl}(f_a) \le 2^{m-1} - \lceil \sqrt{3 \cdot 2^{m-2}} \rceil$, separating $f_a$ from the
+Chabaud--Vaudenay almost-bent bound $2^{m-1} - 2^{(m-1)/2}$~\cite{chabaud1995} for all odd
+$m \ge 3$. For $m = 3, 5, 7, 9$, the almost-bent bound equals $2, 12, 56, 240$, the fourth-moment
+ceiling equals $1, 11, 54, 236$, and the exact nonlinearities satisfy
+$\mathrm{nl}(f_1) = 0, 6, 44, 208$ (with peak $|W_{f_1}(u, v)| = 8, 20, 40, 96$,
+cf.~\cite{calderini2026}), whereas determining an exact closed-form expression or sharp asymptotic
+lower bound for $\mathrm{nl}(f_a)$ across all odd $m$ remains open.
+\end{remark}
+
+\section{The Kloosterman--Lucas Sequence and Cubic Artin--Schreier Reduction}\label{sec:cubic}
+
+\subsection{Discriminant-\texorpdfstring{$-15$}{-15} norm identity and strict Hasse--Weil bound}\label{subsec:lucas}
+
+The sequence $(U_k)_{k \ge 0}$ in~\eqref{eq:Uk-def} is the companion Lucas sequence
+$U_k = \alpha^k + \bar{\alpha}^k$ associated with the Frobenius roots
+$\alpha, \bar{\alpha} = (-1 \pm \sqrt{-15})/2$ of $T^2 + T + 4 = 0$, which satisfy
+$\alpha + \bar{\alpha} = -1$ and $\alpha \bar{\alpha} = 4$. Working purely in $\Z$ without complex
+numbers, the combination
+$2 U_{k+1} + U_k = (\alpha - \bar{\alpha})(\alpha^k - \bar{\alpha}^k) = \sqrt{-15}(\alpha^k - \bar{\alpha}^k)$
+satisfies the quadratic norm relation
+\begin{equation}\label{eq:norm-id}
+(2 U_{k+1} + U_k)^2 + 15 U_k^2 = 60 \cdot 4^k \qquad (k \ge 0),
+\end{equation}
+which holds at $k = 0$ since $(2(-1) + 2)^2 + 15 \cdot 2^2 = 60$ and propagates from $k$ to $k + 1$
+via the polynomial identity
+\begin{equation}\label{eq:norm-step}
+\bigl(2(-U_{k+1} - 4 U_k) + U_{k+1}\bigr)^2 + 15 U_{k+1}^2
+= 4 \bigl((2 U_{k+1} + U_k)^2 + 15 U_k^2\bigr).
+\end{equation}
+From~\eqref{eq:norm-id} one obtains $15 U_k^2 \le 60 \cdot 4^k$, hence $|U_k| \le 2 \cdot 2^k$. For
+$k \ge 1$ equality cannot occur because $U_k = \pm 2^{k+1}$ is even, whereas
+reducing~\eqref{eq:Uk-def} modulo $2$ gives $U_{k+2} \equiv U_{k+1} \pmod{2}$ and thus
+$U_k \equiv U_1 = -1 \equiv 1 \pmod{2}$ for every $k \ge 1$. This establishes the strict
+Hasse--Weil inequality
+\begin{equation}\label{eq:hasse-weil}
+|U_k| < 2 \cdot 2^k \qquad (k \ge 1).
+\end{equation}
+Moreover, $U_k \equiv (-1)^k \cdot 2 \pmod{3}$ since $-4 \equiv -1 \pmod{3}$ and
+$(U_0, U_1) \equiv (2, 2) \pmod{3}$, while $t_k = (-2)^k \equiv 1 \pmod{3}$; together with
+congruences modulo $8$, this confirms directly that the right-hand sides of~\eqref{eq:even-cube}
+and~\eqref{eq:even-noncube} are divisible by $12$, $8$, and $24$, respectively.
+
+\subsection{Normalized Artin--Schreier cubic parameterization of derivatives}\label{subsec:as-cubic}
+
+Let $K$ be a finite field with $|K| = 2^m$ ($m \ge 2$), so $\mathrm{char}(K) = 2$ and
+$x^{2^m - 2} = x^{-1}$ for every $x \in K^*$ while $0^{2^m - 2} = 0$. Fix $a \in K^*$, $d \in K^*$,
+and $b \in K$, and substitute $x = d z$ into $f_a(x + d) + f_a(x) = b$.
+
+\begin{enumerate}
+\item \emph{Boundary solutions $z \in \{0, 1\}$.} Both $z = 0$ and $z = 1$ yield
+  $f_a(d) + f_a(0) = d^{-1} + a d^5 =: b_0(d)$. Thus $\{0, 1\}$ contributes $2$ to
+  $\delta_{f_a}(d, b)$ when $b = b_0(d)$ and $0$ otherwise.
+\item \emph{Interior solutions $z \in K \setminus \{0, 1\}$.} For $z \notin \{0, 1\}$, both $z$ and
+  $z + 1$ are nonzero, $(d(z + 1))^{-1} + (d z)^{-1} = d^{-1} (z^2 + z)^{-1}$, and
+  $(z + 1)^5 + z^5 = z^4 + z^3 + z^2 + z + 1$ in characteristic two. Setting
+  $s = z^2 + z \in K^*$, we have $s^2 + s + 1 = z^4 + z^3 + z^2 + z + 1$, and the derivative
+  equation becomes $s^{-1} + a d^6 (s^2 + s + 1) = d b$. Defining
+  \begin{equation}\label{eq:cv-params}
+  c(d) = (a d^6)^{-1} \in K^*, \qquad v(d, b) = (a d^5)^{-1} b + 1 = c(d) d b + 1 \in K,
+  \end{equation}
+  for fixed $d \in K^*$ the map $b \mapsto v(d, b)$ is an affine bijection $K \to K$ sending
+  $b_0(d) = d^{-1} + a d^5$ to $v(d, b_0(d)) = c(d)(1 + a d^6) + 1 = c(d)$, and clearing $s \ne 0$
+  converts the interior equation into the monic cubic (cf.~\cite[Section~8]{calderini2026})
+  \begin{equation}\label{eq:Pvc}
+  P_{v, c}(s) = s^3 + s^2 + v s + c = 0 \qquad (c = c(d) \in K^*,\; v = v(d, b) \in K).
+  \end{equation}
+\end{enumerate}
+
+Because $c \ne 0$, $s = 0$ is never a root of $P_{v, c}$. By additive Hilbert's Theorem~90 for the
+Artin--Schreier map $\wp(z) = z^2 + z$ on $K$~\cite{berlekamp1967,lidl1997}, the fiber
+$\{z \in K : z^2 + z = s\}$ over any $s \in K^*$ is disjoint from $\{0, 1\}$ and has cardinality
+$2$ if $s \in H_0$ and $0$ if $s \notin H_0$, where $H_0 = \{s \in K : \Tr_K(s) = 0\}$ is the
+trace-zero hyperplane ($|H_0| = 2^{m-1}$). Defining
+$R(v, c) = \{s \in H_0 : P_{v, c}(s) = 0\} \subseteq H_0 \setminus \{0\}$, we obtain
+\begin{equation}\label{eq:mult-decomp}
+\delta_{f_a}(d, b) = \begin{cases}
+2 + 2 |R(c, c)| & \text{if } b = b_0(d) \text{ (equivalently } v = c\text{)}, \\
+2 |R(v, c)| & \text{if } b \ne b_0(d) \text{ (equivalently } v \ne c\text{)}.
+\end{cases}
+\end{equation}
+Along the special locus $v = c$, the cubic~\eqref{eq:Pvc} factors as
+$P_{c, c}(s) = s^3 + s^2 + c s + c = (s + 1)(s^2 + c)$. Letting $\sqrt{c} = c^{2^{m-1}}$ be the
+unique square root of $c$ in $K$, the roots of $P_{c, c}$ are $1$ and $\sqrt{c}$ (coinciding only
+when $c = 1$), with $\Tr_K(\sqrt{c}) = \Tr_K(c)$. Off the special locus ($v \ne c$), one has
+$P_{v, c}(1) = v + c \ne 0$, so $1 \notin R(v, c)$ and $R(v, c) \subseteq H_0 \setminus \{0, 1\}$.
+Moreover, if $s_1, s_2 \in R(v, c)$ are distinct roots of $P_{v, c}$, then Vieta's relations give
+\begin{equation}\label{eq:vieta-split}
+P_{v, c}(s) = (s + s_1)(s + s_2)(s + s_3), \qquad s_3 = 1 + s_1 + s_2,
+\end{equation}
+with uniquely recovered coefficients
+\begin{equation}\label{eq:vieta-coeff}
+v = s_1 s_2 + (s_1 + s_2)(1 + s_1 + s_2), \qquad c = s_1 s_2 (1 + s_1 + s_2).
+\end{equation}
+Here $s_3 \ne 0$ since $c \ne 0$, and $s_3 \notin \{s_1, s_2\}$ when $v \ne c$ because
+$1 + s_1 + s_2 = s_1$ forces $s_2 = 1$, contradicting $P_{v, c}(1) \ne 0$. The dichotomy between
+$\Tr_K(1) = 1$ (odd $m$) and $\Tr_K(1) = 0$ (even $m$) in~\eqref{eq:vieta-split} drives the entire
+spectral behavior of $f_a$.
+
+\section{Exact Differential Spectrum in Odd Dimensions}\label{sec:odd}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+Let $m \ge 3$ be odd, $|K| = 2^m$, and $a \in K^*$. First, since $2^m \equiv 2 \pmod{3}$ and
+$2^m - 1$ is odd, $\gcd(6, 2^m - 1) = 1$, so $d \mapsto d^6$ is an automorphism of $K^*$ and
+$d \mapsto c(d) = (a d^6)^{-1}$ in~\eqref{eq:cv-params} is a bijection $K^* \to K^*$ for every
+$a \in K^*$ (reflecting linear equivalence of $f_a$ and $f_1$). Second, since $m$ is odd,
+$\Tr_K(1) = m \cdot 1 = 1$ in $\F_2$, so $1 \notin H_0$ and the punctured hyperplane
+$H_0^* = H_0 \setminus \{0\}$ has cardinality $2^{m-1} - 1$ and avoids $1$.
+
+\emph{Step 1: Absence of multiplicities outside $\{0, 2, 4\}$.} For $v = c$, the root $1$ of
+$P_{c, c}(s) = (s + 1)(s^2 + c)$ is outside $H_0$, while $\sqrt{c} \in H_0$ if and only if
+$\Tr_K(c) = 0$ (which implies $c \ne 1$). By~\eqref{eq:mult-decomp},
+$\delta_{f_a}(d, b_0(d)) \in \{2, 4\}$, with $\delta_{f_a}(d, b_0(d)) = 4$ for exactly
+$|H_0^*| = 2^{m-1} - 1$ elements $d \in K^*$. For $v \ne c$, if $P_{v, c}$ had three distinct roots
+$s_1, s_2, s_3 \in H_0$, then~\eqref{eq:vieta-split} would give $s_1 + s_2 + s_3 = 1$ and hence
+$0 = \Tr_K(s_1) + \Tr_K(s_2) + \Tr_K(s_3) = \Tr_K(1) = 1$, a contradiction. Thus
+$|R(v, c)| \in \{0, 1, 2\}$ and $\delta_{f_a}(d, b) \in \{0, 2, 4\}$ for all $(d, b) \in K^* \times K$.
+
+\emph{Step 2: Bijective count of $\omega_4(f_a)$.} A non-special pair $(d, b)$ ($v \ne c$) has
+$\delta_{f_a}(d, b) = 4$ if and only if $|R(v, c)| = 2$. Consider the set of ordered distinct pairs
+\begin{equation}\label{eq:calP}
+\mathcal{P} = \{(s_1, s_2) \in H_0^* \times H_0^* : s_1 \ne s_2\}, \qquad
+|\mathcal{P}| = (2^{m-1} - 1)(2^{m-1} - 2).
+\end{equation}
+For every $(s_1, s_2) \in \mathcal{P}$, the element $s_3 = 1 + s_1 + s_2$ satisfies
+$\Tr_K(s_3) = 1 + 0 + 0 = 1$, so $s_3 \ne 0$, $s_3 \notin H_0$, and $s_3 \notin \{s_1, s_2\}$;
+also $s_3 \ne 1$ since $s_1 \ne s_2$, and $s_1, s_2 \ne 1$ since $1 \notin H_0$. Hence $(v, c)$
+defined by~\eqref{eq:vieta-coeff} satisfies $c = s_1 s_2 s_3 \in K^*$,
+$v + c = P_{v, c}(1) = (1 + s_1)(1 + s_2)(1 + s_3) \ne 0$, and $R(v, c) = \{s_1, s_2\}$. Since
+$d \mapsto c(d)$ and $b \mapsto v(d, b)$ are bijections, $(s_1, s_2) \mapsto (d, b)$ is an exact
+$2$-to-$1$ surjection from $\mathcal{P}$ onto the non-special pairs $(d, b)$ with
+$\delta_{f_a}(d, b) = 4$ (with fibers $\{(s_1, s_2), (s_2, s_1)\}$). Adding the $2^{m-1} - 1$
+special pairs from~\eqref{eq:calP} yields
+\begin{equation}\label{eq:omega4-odd}
+\omega_4(f_a) = \frac{(2^{m-1} - 1)(2^{m-1} - 2)}{2} + (2^{m-1} - 1)
+= 2^{m-2}(2^{m-1} - 1).
+\end{equation}
+
+\emph{Step 3: Recovery of $\omega_2(f_a)$ and $\omega_0(f_a)$.} Partitioning $K^* \times K$ by
+$\delta_{f_a}(d, b) \in \{0, 2, 4\}$ and partitioning $K$ for each $d \in K^*$ by
+$x \mapsto f_a(x + d) + f_a(x)$ gives
+\begin{equation}\label{eq:odd-moments}
+\omega_0(f_a) + \omega_2(f_a) + \omega_4(f_a) = (2^m - 1) 2^m, \qquad
+2 \, \omega_2(f_a) + 4 \, \omega_4(f_a) = (2^m - 1) 2^m.
+\end{equation}
+Substituting~\eqref{eq:omega4-odd} into~\eqref{eq:odd-moments} gives
+$\omega_2(f_a) = 2^{m-1}(2^m - 1) - 2^{m-1}(2^{m-1} - 1) = 2^{2m-2}$ and
+$\omega_0(f_a) = (2^m - 1) 2^m - 2^{2m-2} - 2^{m-2}(2^{m-1} - 1) = 2^{m-2}(5 \cdot 2^{m-1} - 3)$,
+proving~\eqref{eq:odd-spec}; instantiation on $\mathrm{GF}(2^m)$ follows from
+$|\mathrm{GF}(2^m)| = 2^m$.
+\end{proof}
+
+\section{Carlitz's Binary Kloosterman Extension Recurrence and Elliptic Counts}\label{sec:kloosterman}
+
+To compute $\omega_6(f_a)$ in even dimension $m = 2k$ without external $L$-function prerequisites,
+we prove Carlitz's extension theorem~\cite{carlitz1969} for binary Kloosterman sums by an
+elementary truncated Euler-product argument in $\Z[X]$. For any finite field $L$ of characteristic
+two and $a \in L^*$, define the punctured binary Kloosterman sum
+\begin{equation}\label{eq:kloosterman-def}
+k(L; a) = \sum_{x \in L^*} \psi_L(x + a x^{-1})
+= \biggl(\sum_{x \in L} \psi_L(x + a x^{-1})\biggr) - 1,
+\end{equation}
+using $0^{-1} = 0$ and $\psi_L(0) = 1$; the complete Kloosterman sum of Lachaud and
+Wolfmann~\cite{lachaud1990} is $K(L; a) = 1 + k(L; a)$.
+
+\begin{theorem}[Carlitz extension recurrence~\cite{carlitz1969}]\label{thm:carlitz-rec}
+Let $F$ be a finite field of characteristic two with $|F| = q$, let $a \in F^*$, and for each
+integer $r \ge 1$ let $L_r / F$ be a finite extension with $[L_r : F] = r$, writing
+$k_r = k(L_r; a)$ as in~\eqref{eq:kloosterman-def} (with $k_1 = k(F; a)$). Then
+\begin{equation}\label{eq:carlitz-rec}
+k_2 = 2 q - k_1^2, \qquad k_{r+2} = -k_1 k_{r+1} - q k_r \qquad (r \ge 1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix an integer $N \ge 2$ and let $\mathcal{M}_N$ be the set of monic polynomials $g \in F[T]$ of
+degree at most $N$ with $g(0) \ne 0$, and $\mathcal{I}_N \subseteq \mathcal{M}_N$ the subset of
+monic irreducibles of degree at most $N$ other than $T$. For any monic
+$g(T) = T^d + c_{d-1} T^{d-1} + \dotsb + c_1 T + c_0 \in F[T]$ with $d \ge 1$ and $c_0 \ne 0$, set
+\begin{equation}\label{eq:wg}
+w(g) = \psi_F\bigl(c_{d-1} + a c_1 c_0^{-1}\bigr) \in \{\pm 1\},
+\end{equation}
+with $w(1) = 1$. If $g = g_1 g_2$ with $g_1, g_2$ monic and $g_1(0), g_2(0) \ne 0$, comparing the
+coefficients of $T^{\deg g - 1}$ and $T^1$ shows
+$c_{d-1}(g) = c_{d_1 - 1}(g_1) + c_{d_2 - 1}(g_2)$ and
+$c_1(g) c_0(g)^{-1} = c_1(g_1) c_0(g_1)^{-1} + c_1(g_2) c_0(g_2)^{-1}$, so
+$w(g_1 g_2) = w(g_1) w(g_2)$ in~\eqref{eq:wg} is completely multiplicative.
+
+Consider $A(X) = 1 + k_1 X + q X^2 \in \Z[X]$. For every $0 \le d \le N$, the coefficient
+$[X^d] A(X)$ equals $\sum_{g \in \mathcal{M}_N,\, \deg g = d} w(g)$:
+\begin{itemize}
+\item For $d = 0$, $w(1) = 1$. For $d = 1$, $g(T) = T + c_0$ ($c_0 \in F^*$) has
+  $w(g) = \psi_F(c_0 + a c_0^{-1})$, summing to $k_1$.
+\item For $d = 2$, $g(T) = T^2 + c_1 T + c_0$ ($c_1 \in F$, $c_0 \in F^*$) has
+  $w(g) = \psi_F(c_1(1 + a c_0^{-1}))$; by character orthogonality the sum over $c_1 \in F$ is $q$
+  when $c_0 = a$ and $0$ otherwise, giving $q$.
+\item For $d \ge 3$, $c_{d-1} \in F$ varies independently of $c_1$ (since $d - 1 \ge 2 > 1$), so
+  $\sum_{c_{d-1} \in F} \psi_F(c_{d-1}) = 0$ for each fixed $(c_0, c_1, \dotsc, c_{d-2})$.
+\end{itemize}
+By unique factorization in $F[T]$, truncating at degree $N$ gives in $\Z[X]$:
+\begin{equation}\label{eq:euler-trunc}
+A(X) = 1 + k_1 X + q X^2
+\equiv \prod_{p \in \mathcal{I}_N} \sum_{e=0}^{N} w(p)^e X^{e \deg p} \pmod{X^{N+1}}.
+\end{equation}
+Setting $B(X) = \prod_{p \in \mathcal{I}_N} (1 - w(p) X^{\deg p})$, each factor satisfies
+$(1 - w(p) X^{\deg p}) \sum_{e=0}^N w(p)^e X^{e \deg p} \equiv 1 \pmod{X^{N+1}}$ by telescoping, so
+\eqref{eq:euler-trunc} gives $A(X) B(X) \equiv 1 \pmod{X^{N+1}}$. Formal differentiation in $\Z[X]$
+yields $A'(X) \equiv A(X) \sum_{j=1}^N S_j X^{j-1} \pmod{X^N}$, where
+\begin{equation}\label{eq:Sr}
+S_r = \sum_{\substack{p \in \mathcal{I}_N \\ \deg p \mid r}} (\deg p) \, w(p)^{r / \deg p}
+\qquad (1 \le r \le N).
+\end{equation}
+For any extension $L / F$ of degree $r \le N$, partitioning $x \in L^*$ by its minimal polynomial
+$p \in \mathcal{I}_N$ of degree $d \mid r$ gives $p(T) = \prod_{i=0}^{d-1} (T + x^{q^i})$ in
+characteristic two, so $c_{d-1}(p) = \Tr_{F(x)/F}(x)$ and
+$c_1(p) c_0(p)^{-1} = \Tr_{F(x)/F}(x^{-1})$. By transitivity of trace and $[L : F(x)] = r / d$, one
+has $\Tr_{L/F}(x + a x^{-1}) = (r / d) \Tr_{F(x)/F}(x + a x^{-1})$, so $\psi_L(x + a x^{-1}) = w(p)^{r/d}$
+and $S_r = k(L; a) = k_r$ in~\eqref{eq:Sr}. Comparing the coefficients of $X^1$ ($N = 2$) and
+$X^{r+1}$ ($N = r + 2$) in
+$k_1 + 2 q X = A'(X) \equiv (1 + k_1 X + q X^2) \sum_{j=1}^N k_j X^{j-1} \pmod{X^N}$ gives
+$2 q = k_2 + k_1^2$ and $0 = k_{r+2} + k_1 k_{r+1} + q k_r$, proving~\eqref{eq:carlitz-rec}.
+\end{proof}
+
+\begin{corollary}[Kloosterman sum and elliptic point count over $\F_{4^k}$]\label{cor:f4}
+Let $k \ge 1$, let $K$ be a finite field with $|K| = 4^k$, and let $w \in K$ satisfy
+$w^2 + w = 1$. Then
+\begin{equation}\label{eq:f4-eval}
+k(K; w) = (-1)^{k+1} U_k, \qquad
+\bigl|\{(x, y) \in K^2 : y^2 + x y = x^3 + w x^2 + w^2\}\bigr| + 1 = 4^k + 1 - U_k.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The subfield $F = \{0, 1, w, w + 1\} \subseteq K$ has size $q = 4$ and $[K : F] = k$. Using
+$\Tr_F(1) = 0$ and $\Tr_F(w) = \Tr_F(w + 1) = 1$, direct evaluation on $F^* = \{1, w, w + 1\}$
+gives $k_1 = k(F; w) = \psi_F(1 + w) + \psi_F(w + 1) + \psi_F(0) = -1 - 1 + 1 = -1 = (-1)^2 U_1$.
+By Theorem~\ref{thm:carlitz-rec}, $k_2 = 2 \cdot 4 - (-1)^2 = 7 = (-1)^3 U_2$ since $U_2 = -7$, and
+$k_{r+2} = k_{r+1} - 4 k_r$ translates under $k_r = (-1)^{r+1} U_r$ into
+$U_{r+2} = -U_{r+1} - 4 U_r$. For $E_w : y^2 + x y = x^3 + w x^2 + w^2$ (an ordinary elliptic curve
+of $j$-invariant $w^{-2} \ne 0$), the slice $x = 0$ has the unique affine point $(0, w)$, while for
+$x \in K^*$ setting $y = x z$ gives $z^2 + z = x + w + (w x^{-1})^2$, which has
+$1 + \psi_K(x + w + (w x^{-1})^2) = 1 + \psi_K(w) \psi_K(x + w x^{-1})$ solutions. Since
+$\Tr_K(w) = \Tr_F(k \cdot w) = k \bmod 2$, we have $\psi_K(w) = (-1)^k$; summing over $x \in K^*$
+and adding $(0, w)$ and the point at infinity gives
+$1 + 1 + (4^k - 1) + (-1)^k k(K; w) = 4^k + 1 - U_k$ in~\eqref{eq:f4-eval}
+(cf.~\cite{lachaud1990}).
+\end{proof}
+
+\section{Carlitz Cubic Trace Sums, Jacobi Slices, and the Hybrid Sum}\label{sec:carlitz-cubic}
+
+Let $k \ge 1$ and $|K| = 4^k$. Since $4^k - 1 \equiv 0 \pmod{3}$, fixing a generator of the cyclic
+group $K^*$ induces a surjective homomorphism $\ind_3 : K^* \to \Z/3\Z$ with kernel
+$C_0 = (K^*)^3$ and cosets $C_j = \{x \in K^* : \ind_3(x) = j\}$ ($j \in \Z/3\Z$) of size
+$(4^k - 1)/3$. To remain inside $\Z$, we use the real cubic trace function
+\begin{equation}\label{eq:rho3}
+\rho_3(z) = \begin{cases}
+2 & \text{if } z = 0, \\
+-1 & \text{if } z \in \{1, 2\}
+\end{cases}
+\qquad (z \in \Z/3\Z),
+\end{equation}
+so that $|\{u \in K : u^3 = x\}| = 1 + \rho_3(\ind_3(x))$ for every $x \in K^*$.
+
+\subsection{Carlitz's cubic exponential sums}\label{subsec:cubic-sum}
+
+\begin{theorem}[Carlitz cubic trace sums~\cite{carlitz1979}]\label{thm:cubic-sum}
+Let $k \ge 1$ and let $K$ be a finite field with $|K| = 4^k$. Then
+\begin{equation}\label{eq:cubic-sum}
+\sum_{x \in K} \psi_K(x^3) = -2(-2)^k, \qquad
+\sum_{x \in K} \psi_K(a x^3) = (-2)^k \quad \bigl(a \in K^* \setminus (K^*)^3\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $S = \sum_{x \in K} \psi_K(x^3)$. Squaring and shifting $y = x + h$ in characteristic two gives
+\begin{equation}\label{eq:S2}
+S^2 = \sum_{h \in K} \psi_K(h^3) \sum_{x \in K} \psi_K(x^2 h + x h^2)
+= \sum_{h \in K} \psi_K(h^3) \sum_{x \in K} \psi_K\bigl(x^2(h + h^4)\bigr),
+\end{equation}
+using $\psi_K(x h^2) = \psi_K(x^2 h^4)$ by Frobenius invariance of $\Tr_K$. Since $x \mapsto x^2$
+bijects $K$, the inner sum in~\eqref{eq:S2} equals $4^k$ when $h^4 + h = 0$ and $0$ otherwise. The
+four roots $F = \{0, 1, w, w + 1\}$ satisfy $h^3 = 1$ for $h \ne 0$ and $\psi_K(h^3) = 1$ (as
+$\Tr_K(1) = 0$), yielding $S^2 = 4 \cdot 4^k = (2 \cdot 2^k)^2$ and $S = \pm 2(-2)^k$. Grouping
+$K^*$ into triples $\{x, w x, w^2 x\}$ gives $S = 1 + 3 g_0$ with
+$g_0 = \sum_{c \in C_0} \psi_K(c) \in \Z$, so $S \equiv 1 \pmod{3}$; since
+$(-2)^k \equiv 1 \pmod{3}$, we have $-2(-2)^k \equiv 1 \pmod{3}$ and $+2(-2)^k \equiv 2 \pmod{3}$,
+forcing $S = -2(-2)^k$. For $g_j = \sum_{c \in C_j} \psi_K(c)$, Frobenius squaring gives
+$g_1 = g_2$, and orthogonality $1 + g_0 + g_1 + g_2 = 0$ yields
+\begin{equation}\label{eq:gauss-cosets}
+g_0 = \frac{-2 t_k - 1}{3}, \qquad g_1 = g_2 = \frac{t_k - 1}{3} \qquad \bigl(t_k = (-2)^k\bigr),
+\end{equation}
+whence $\sum_{x \in K} \psi_K(a x^3) = 1 + 3 g_1 = (-2)^k$ for all $a \in C_1 \cup C_2$,
+proving~\eqref{eq:cubic-sum}.
+\end{proof}
+
+\subsection{Cubic Jacobi slices and the hybrid Artin--Schreier--Kummer sum}\label{subsec:hybrid}
+
+Write $U^* = K^*$, $U_{01} = K \setminus \{0, 1\}$, and $t_k = (-2)^k$. First, for every
+$r \in \Z/3\Z$, with $\rho_3$ as in~\eqref{eq:rho3}, one has the real cubic Jacobi-sum identity
+\begin{equation}\label{eq:jacobi}
+\sum_{y \in U_{01}} \rho_3\bigl(r + \ind_3(y(1 + y))\bigr) = -t_k \, \rho_3(r).
+\end{equation}
+Indeed, set $j_i = |\{y \in U_{01} : \ind_3(y(1 + y)) = i\}|$ ($i \in \Z/3\Z$). Evaluating
+$\sum_{x, y \in U^*} \psi_K(x + y) \rho_3(\ind_3(x y))$ from~\eqref{eq:gauss-cosets} as
+$2(g_0 - g_1)^2 = 2 t_k^2$ and alternatively via $x = z y$ (extracting $g_i$ according to
+$\ind_3(1 + z) = i$ and separating $z = 1$) gives $j_0 - j_1 = -t_k$, alongside $j_1 = j_2$ (by
+$y \mapsto y^{-1}$ and Frobenius) and $j_0 + 2 j_1 = 4^k - 2$, proving~\eqref{eq:jacobi}. For each
+$s_1 \in U_{01}$, substituting $s_2 = (1 + s_1) y$ and using $\ind_3((1 + s_1)^3) = 0$ yields
+\begin{equation}\label{eq:slice}
+\sum_{s_2 \in U^* \setminus \{1 + s_1\}} \rho_3\bigl(\ind_3(s_1 s_2 (1 + s_1 + s_2))\bigr)
+= -t_k \, \rho_3\bigl(\ind_3(s_1 (1 + s_1)^{-1})\bigr).
+\end{equation}
+
+Second, we evaluate the hybrid Artin--Schreier--Kummer sum
+\begin{equation}\label{eq:hybrid}
+\sum_{s_1 \in U_{01}} \psi_K(s_1) \, \rho_3\bigl(\ind_3(s_1 (1 + s_1)^{-1})\bigr) = -2 U_k.
+\end{equation}
+Substituting $v = s_1 (1 + s_1)^{-1} \in U_{01}$ gives $s_1 = 1 + (1 + v)^{-1}$ and
+$\psi_K(s_1) = \psi_K((1 + v)^{-1})$ (as $\Tr_K(1) = 0$). Using
+$1 + \rho_3(\ind_3(v)) = |\{u \in K^* : u^3 = v\}|$ and
+$\sum_{v \in U_{01}} \psi_K((1 + v)^{-1}) = -2$ rewrites the left-hand side of~\eqref{eq:hybrid} as
+$2 + \sum_{u \in K^*,\, u^3 \ne 1} \psi_K((1 + u^3)^{-1})$. Fix $w \in K$ with $w^2 + w = 1$; for
+$u \in K^*$ with $u^3 \ne 1$, set $t = u + u^{-1} \in U_{01}$ and $\xi = w(u + 1)^{-1}$. Then
+$(1 + u^3)^{-1} + (\xi^2 + \xi) = w^2 t^{-1} + (t + 1)^{-1}$, since
+$(1 + u^3)^{-1} = (u + 1)^{-1} + (t + 1)^{-1}$ and
+$(1 + w)(u + 1)^{-1} + w^2(u + 1)^{-2} = w^2 u (u + 1)^{-2} = w^2 t^{-1}$. Each fiber
+$\{u \in K^* : u + u^{-1} = t\}$ over $t \in U_{01}$ has cardinality $1 + \psi_K(t^{-1})$, and
+$w^2 + 1 = w$, so summing over $t \in U_{01}$ yields
+$\sum_{t \in U_{01}} \psi_K(w^2 t^{-1} + (t + 1)^{-1})
++ \sum_{t \in U_{01}} \psi_K(w t^{-1} + (t + 1)^{-1})
+= 2 \sum_{t \in U_{01}} \psi_K(w t^{-1} + (t + 1)^{-1})$ by Frobenius $t = r^2$. The M\"obius
+bijection $y = t(t + 1)^{-1} = 1 + (t + 1)^{-1}$ on $U_{01}$ gives
+$w t^{-1} + (t + 1)^{-1} = w + 1 + (y + w y^{-1})$, reducing the sum over $U_{01}$ to
+$\psi_K(w)(k(K; w) - \psi_K(1 + w)) = (-1)^k (-1)^{k+1} U_k - 1 = -U_k - 1$ by
+Corollary~\ref{cor:f4}, and yielding $2 + 2(-U_k - 1) = -2 U_k$.
+
+Set $\mathcal{D} = \{(s_1, s_2) \in U^* \times U^* : 1 + s_1 + s_2 \ne 0\}$ and
+$\Phi(s_1, s_2) = \rho_3(\ind_3(s_1 s_2 (1 + s_1 + s_2)))$. Summing~\eqref{eq:slice} over
+$s_1 \in U^*$ (the slice $s_1 = 1$ contributes $0$) and applying~\eqref{eq:hybrid} gives
+\begin{equation}\label{eq:D-moments}
+\sum_{(s_1, s_2) \in \mathcal{D}} \Phi(s_1, s_2) = 2 t_k, \qquad
+\sum_{(s_1, s_2) \in \mathcal{D}} \psi_K(s_1) \, \Phi(s_1, s_2) = 2 t_k U_k,
+\end{equation}
+and by the $\mathfrak{S}_3$-symmetries $(s_1, s_2) \mapsto (s_2, s_1)$ and
+$(s_1, s_2) \mapsto (1 + s_1 + s_2, s_2)$ (since $\psi_K(1 + s_1 + s_2) = \psi_K(s_1) \psi_K(s_2)$),
+the $\psi_K(s_2)$- and $\psi_K(s_1)\psi_K(s_2)$-weighted sums also equal $2 t_k U_k$. Inserting
+$\frac{1}{4}(1 + \psi_K(s_1))(1 + \psi_K(s_2))$ into~\eqref{eq:D-moments} gives
+$4 \sum_{\mathcal{D} \cap (H_0 \times H_0)} \Phi = 2 t_k + 6 t_k U_k$. Putting
+$H_{01} = H_0 \setminus \{0, 1\}$ ($|H_{01}| = 2^{2k-1} - 2$) and removing $(1, 1)$
+($\Phi(1, 1) = 2$) and the three disjoint strata $\{1\} \times H_{01}$, $H_{01} \times \{1\}$, and
+$\{(s, s) : s \in H_{01}\}$ (each contributing $\sum_{s \in H_{01}} \rho_3(\ind_3(s)) = -t_k - 2$
+by~\eqref{eq:gauss-cosets}), the open stratum
+\begin{equation}\label{eq:calT}
+\mathcal{T} = \{(s_1, s_2) \in H_{01} \times H_{01} : s_1 \ne s_2 \text{ and } s_1 + s_2 \ne 1\}
+\end{equation}
+satisfies
+\begin{equation}\label{eq:T-moments}
+4 |\mathcal{T}| = 16^k - 12 \cdot 4^k + 32, \qquad
+2 \sum_{(s_1, s_2) \in \mathcal{T}} \Phi(s_1, s_2) = 3 t_k U_k + 7 t_k + 8.
+\end{equation}
+
+\section{Even-Dimension Differential Spectra and Uniformity Classification}\label{sec:even}
+
+\subsection{Proof of Theorem~\ref{thm:even}}\label{subsec:proof-even}
+
+Let $k \ge 1$, $|K| = 4^k$ ($m = 2k$), and $a \in K^*$. Since $\gcd(6, 4^k - 1) = 3$, the map
+$d \mapsto c(d) = (a d^6)^{-1}$ is an exact $3$-to-$1$ surjection $K^* \to C_{-\ind_3(a)} = a^{-1} C_0$,
+and $\Tr_K(1) = 0$ places $1 \in H_0$.
+
+\emph{Step 1: Support $\{0, 2, 4, 6\}$ and purity of $\delta_{f_a} = 4$.} For $v = c$, the roots of
+$P_{c, c}(s) = (s + 1)(s^2 + c)$ are $1 \in H_0$ and $\sqrt{c}$, giving $|R(c, c)| = 2$
+($\delta_{f_a} = 6$) if $c \in H_{01}$ and $|R(c, c)| = 1$ ($\delta_{f_a} = 4$) if $c = 1$ or
+$\Tr_K(c) = 1$. For $v \ne c$, any two distinct roots $s_1, s_2 \in H_{01}$ force the third root
+$s_3 = 1 + s_1 + s_2$ of~\eqref{eq:vieta-split} to lie in $H_{01} \setminus \{s_1, s_2\}$ as well,
+so $|R(v, c)| \in \{0, 1, 3\}$. Thus $\omega_i(f_a) = 0$ for $i \notin \{0, 2, 4, 6\}$, and every
+pair with $\delta_{f_a}(d, b) = 4$ is special ($b = b_0(d)$).
+
+\emph{Step 2: Evaluation of $\omega_4(f_a)$ and special $\omega_6(f_a)$.} Set
+$r = -\ind_3(a) \in \Z/3\Z$. By~\eqref{eq:gauss-cosets}, $|C_r \cap H_0| = \frac{1}{2}(|C_r| + g_r)$
+equals $(4^k - 2 t_k - 2)/6$ for $r = 0$ and $(4^k + t_k - 2)/6$ for $r \ne 0$. Subtracting $1$ for
+$c = 1$ when $r = 0$ and multiplying by $3$ gives
+\begin{equation}\label{eq:w6-sp}
+\omega_6^{\mathrm{sp}}(f_a) = \begin{cases}
+\frac{1}{2}(4^k - 2 t_k - 8) & \text{if } a \in (K^*)^3, \\
+\frac{1}{2}(4^k + t_k - 2) & \text{if } a \notin (K^*)^3,
+\end{cases}
+\end{equation}
+and $\omega_4(f_a) = (4^k - 1) - \omega_6^{\mathrm{sp}}(f_a)$ equals $2^{2k-1} + t_k + 3$ for
+$a \in (K^*)^3$ and $2^{2k-1} + (-2)^{k-1}$ for $a \notin (K^*)^3$.
+
+\emph{Step 3: Evaluation of $\omega_6(f_a)$, $\omega_2(f_a)$, and $\omega_0(f_a)$.} Partition
+$\mathcal{T}$ in~\eqref{eq:calT} into
+$\mathcal{T}_j = \{(s_1, s_2) \in \mathcal{T} : \ind_3(s_1 s_2 (1 + s_1 + s_2)) = j\}$
+($j \in \Z/3\Z$). Frobenius squaring gives $|\mathcal{T}_1| = |\mathcal{T}_2|$, so combining
+$|\mathcal{T}_0| + 2 |\mathcal{T}_1| = |\mathcal{T}|$ and
+$2 |\mathcal{T}_0| - 2 |\mathcal{T}_1| = \sum_{\mathcal{T}} \Phi$ with~\eqref{eq:T-moments} yields
+\begin{equation}\label{eq:T01}
+\begin{aligned}
+12 |\mathcal{T}_0| &= 4 |\mathcal{T}| + 4 \sum_{\mathcal{T}} \Phi
+= 16^k - 12 \cdot 4^k + 6 t_k U_k + 14 t_k + 48, \\
+12 |\mathcal{T}_1| &= 4 |\mathcal{T}| - 2 \sum_{\mathcal{T}} \Phi
+= 16^k - 12 \cdot 4^k - 3 t_k U_k - 7 t_k + 24.
+\end{aligned}
+\end{equation}
+Each $(s_1, s_2) \in \mathcal{T}_r$ gives $c \in C_r$ with $3$ preimages $d \in K^*$, while each
+unordered triple $\{s_1, s_2, 1 + s_1 + s_2\}$ has $6$ orderings in $\mathcal{T}_r$, so the
+non-special count satisfies $2 \, \omega_6^{\mathrm{ns}}(f_a) = |\mathcal{T}_r|$. Adding
+$24 \, \omega_6^{\mathrm{sp}}(f_a)$ from~\eqref{eq:w6-sp} to~\eqref{eq:T01} cancels $\pm 12 \cdot 4^k$
+in both cases and yields
+\begin{equation}\label{eq:w6-tot}
+24 \, \omega_6(f_a) = \begin{cases}
+16^k + 6 t_k U_k - 10 t_k - 48 & \text{if } a \in (K^*)^3, \\
+16^k - 3 t_k U_k + 5 t_k & \text{if } a \notin (K^*)^3.
+\end{cases}
+\end{equation}
+Solving $2 \, \omega_2 + 4 \, \omega_4 + 6 \, \omega_6 = 4^k(4^k - 1)$ and
+$\omega_0 + \omega_2 + \omega_4 + \omega_6 = 4^k(4^k - 1)$ from~\eqref{eq:w6-tot} gives $8 \, \omega_2(f_a)$
+and $12 \, \omega_0(f_a)$ in~\eqref{eq:even-cube} and~\eqref{eq:even-noncube}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:unif}}\label{subsec:proof-unif}
+
+Let $m \ge 2$, $|K| = 2^m$, and $a \in K^*$. For odd $m \ge 3$, Theorem~\ref{thm:odd} gives
+$\omega_4(f_a) = 2^{m-2}(2^{m-1} - 1) \ge 6 > 0$ and $\omega_i(f_a) = 0$ for $i > 4$, so
+$\delta(f_a) = 4$. For even $m = 2k$, we inspect~\eqref{eq:even-cube} and~\eqref{eq:even-noncube}
+using $|t_k U_k| = 2^k |U_k| < 2 \cdot 4^k$ from~\eqref{eq:hasse-weil} and $|t_k| = 2^k \le 4^k$:
+\begin{itemize}
+\item For $k = 1$ ($m = 2$, $t_1 = -2$, $U_1 = -1$): both regimes give $\omega_4(f_a) = 3 > 0$ and
+  $\omega_6(f_a) = 0$, so $\delta(f_a) = 4$ for every $a \in \F_4^*$.
+\item For $k = 2$ ($m = 4$, $t_2 = 4$, $U_2 = -7$): if $a \in (K^*)^3$, then
+  $\omega_4(f_a) = 15 > 0$ and $24 \, \omega_6(f_a) = 256 - 168 - 40 - 48 = 0$, so
+  $\delta(f_a) = 4$ (recovering Proposition~8.8(3) and Theorem~4(1) of~\cite{calderini2026} for
+  $m = 4$); if $a \notin (K^*)^3$, then $24 \, \omega_6(f_a) = 256 + 84 + 20 = 360$, so
+  $\omega_6(f_a) = 15 > 0$ and $\delta(f_a) = 6$.
+\item For $k \ge 3$ and $a \in (K^*)^3$: $16^k \ge 64 \cdot 4^k$, $6 t_k U_k > -12 \cdot 4^k$,
+  $-10 t_k \ge -10 \cdot 4^k$, and $48 < 4^k$, so $24 \, \omega_6(f_a) > 41 \cdot 4^k > 0$ and
+  $\delta(f_a) = 6$.
+\item For $k \ge 2$ and $a \notin (K^*)^3$: $16^k \ge 16 \cdot 4^k$, $-3 t_k U_k > -6 \cdot 4^k$,
+  and $5 t_k \ge -5 \cdot 4^k$, so $24 \, \omega_6(f_a) > 5 \cdot 4^k > 0$ and $\delta(f_a) = 6$.
+\end{itemize}
+At $k = 2$ for cube $a$, the vanishing $\omega_6(f_a) = 0$ reflects two simultaneous degeneracies
+in $\F_{16}$: $C_0 \cap H_{01} = \emptyset$ (since $g_0 = -3$ leaves $1$ as the sole trace-zero
+cube), and the $6$-element set $H_{01}$ partitions into two affine triples summing to $1$ whose
+products lie in $C_1$ and $C_2$. This proves~\eqref{eq:unif-iff} and Theorem~\ref{thm:unif}. \qed
+
+\section{Dickson Factorization, Hermite Sums, and Permutation Classification}\label{sec:perm}
+
+\subsection{Odd dimensions: the fifth Dickson permutation and two-to-one structure}\label{subsec:dickson}
+
+Over any field $K$ of characteristic two, $D_5(w) = w^5 + w^3 + w$ satisfies Waring's identity
+\begin{equation}\label{eq:d5-waring}
+D_5(z + z^{-1}) = z^5 + z^{-5} \qquad (z \in K^*).
+\end{equation}
+Suppose $|K| = 2^m$ with $m \ge 1$ odd, and embed $K$ into a quadratic extension $L$ of size
+$2^{2m}$. Since $2^{2m} - 1 = 4^m - 1 \equiv 3 \pmod{5}$, we have $\gcd(5, 2^{2m} - 1) = 1$, so
+$z \mapsto z^5$ is an automorphism of $L^*$. Every $w \in K^*$ is of the form $w = z + z^{-1}$ for
+some $z \in L^*$ (since $(z w^{-1})^2 + (z w^{-1}) = w^{-2}$ and
+$\Tr_{L/\F_2}(u) = 2 \, \Tr_{K/\F_2}(u) = 0$ for all $u \in K$). By~\eqref{eq:d5-waring}, if
+$D_5(w_1) = D_5(w_2)$ with $w_i = z_i + z_i^{-1} \ne 0$, then
+$(z_1^5 + z_2^5)(1 + z_1^{-5} z_2^{-5}) = 0$, giving $z_1^5 \in \{z_2^5, z_2^{-5}\}$, hence
+$z_1 \in \{z_2, z_2^{-1}\}$ and $w_1 = w_2$; likewise $D_5(w) = 0$ for $w \ne 0$ forces
+$z^{10} = 1$, $z^2 = 1$, $z = 1$, and $w = 0$. Thus $D_5$ is injective and hence bijective on $K$
+(cf.~\cite[Theorem~7.16]{lidl1997}), proving Theorem~\ref{thm:perm}(a).
+
+Now let $m \ge 3$ be odd and $a \in K^*$. Since $\gcd(6, 2^m - 1) = 1$, there is a unique
+$x_0 \in K^*$ with $a x_0^6 = 1$, so $f_a^{-1}(0) = \{0, x_0\}$. For distinct
+$x, y \in K \setminus \{0, x_0\}$, set $r = y x^{-1} \in K \setminus \{0, 1\}$ and
+$w = r + 1 \in K \setminus \{0, 1\}$. Multiplying $f_a(y) + f_a(x) = 0$ by $x r$ gives
+$(r + 1)(1 + a x^6 (r^5 + r^4 + r^3 + r^2 + r)) = 0$, and expanding in $\F_2[w]$ yields
+\begin{equation}\label{eq:d5-shift}
+(w + 1)^5 + (w + 1)^4 + (w + 1)^3 + (w + 1)^2 + (w + 1) = w^5 + w^3 + w + 1 = D_5(w) + 1.
+\end{equation}
+Dividing by $w \ne 0$ and applying~\eqref{eq:d5-shift} reduces $f_a(x(w + 1)) = f_a(x)$
+($w \notin \{0, 1\}$) to
+\begin{equation}\label{eq:d5-fiber}
+D_5(w) = (a x^6)^{-1} + 1.
+\end{equation}
+Since $x \notin \{0, x_0\}$, the right-hand side of~\eqref{eq:d5-fiber} lies in
+$K \setminus \{0, 1\}$; as $D_5$ bijects $K$ fixing $0$ and $1$, the unique preimage
+$w_x = D_5^{-1}((a x^6)^{-1} + 1)$ lies in $K \setminus \{0, 1\}$ and defines a unique partner
+$g(x) = x(w_x + 1) \in K \setminus \{0, x_0, x\}$ with $f_a(g(x)) = f_a(x)$. Setting $g(0) = x_0$
+and $g(x_0) = 0$ makes every nonempty fiber a doubleton $\{x, g(x)\}$, giving $g(g(x)) = x$,
+$g(x) \ne x$, fiber sizes in $\{0, 2\}$, and $|f_a(K)| = 2^{m-1}$ (cf.~\cite{mesnager2019}), proving
+Theorem~\ref{thm:perm}(b).
+
+\subsection{Even dimensions: monomial Hermite sum and permutation classification}\label{subsec:hermite}
+
+Let $k \ge 2$ and $|K| = q = 4^k$ ($m = 2k \ge 4$), so $E = q - 7$ obeys $1 \le E \le q - 2$. By
+Hermite's criterion~\cite[Theorem~7.4]{lidl1997}, every permutation $h : K \to K$ satisfies
+$\sum_{x \in K} h(x)^E = 0$. For any $a \in K$, since $f_a(0)^E = 0$ ($E \ge 9$), expanding gives
+\begin{equation}\label{eq:hermite-exp}
+\sum_{x \in K} f_a(x)^{q - 7} = \sum_{x \in K^*} (x^{-1} + a x^5)^{q - 7}
+= \sum_{u = 0}^{q - 7} \binom{q - 7}{u} a^u \sum_{x \in K^*} x^{6 u - (q - 7)}.
+\end{equation}
+First, $\sum_{x \in K^*} x^{6 u - (q - 7)}$ equals $1$ in $K$ if $(q - 1) \mid (6 u - q + 7)$ and
+$0$ otherwise. Since $6 u - q + 7 = 6(u + 1) - (q - 1)$ and $q - 1 = 3 M$ with $M = (4^k - 1)/3$
+odd, this holds if and only if $M \mid (u + 1)$; as $1 \le u + 1 \le q - 6 < 3 M$ and $M \ge 5$, the
+only two candidates in $\{0, \dotsc, q - 7\}$ are $u_1 = M - 1$ and $u_2 = 2 M - 1$. Second, from
+$q - 7 = 1 + \sum_{j=3}^{2k-1} 2^j$, one has
+$(1 + X)^{q - 7} = (1 + X) \prod_{j=3}^{2k-1} (1 + X^{2^j})$ in $\F_2[X]$, so
+$\binom{q - 7}{u} \equiv 1 \pmod{2}$ ($0 \le u < q$) if and only if $u \bmod 8 \in \{0, 1\}$. Since
+$3 M = 4^k - 1 \equiv 7 \pmod{8}$ for $k \ge 2$, we have $M \equiv 5 \pmod{8}$, whence
+\begin{equation}\label{eq:lucas-mod8}
+\begin{aligned}
+u_1 &= M - 1 \equiv 4 \pmod{8} \implies \binom{q - 7}{u_1} \equiv 0 \pmod{2}, \\
+u_2 &= 2 M - 1 \equiv 1 \pmod{8} \implies \binom{q - 7}{u_2} \equiv 1 \pmod{2}.
+\end{aligned}
+\end{equation}
+Inserting~\eqref{eq:lucas-mod8} into~\eqref{eq:hermite-exp} leaves the sole monomial
+$a^{u_2} = a^{2(4^k - 1)/3 - 1}$, proving~\eqref{eq:hermite} (for $k = 2, 3, 4, 5$,
+$u_2 = 9, 41, 169, 681$).
+
+For Theorem~\ref{thm:perm}(d) with $a \in K^*$: if $m \ge 3$ is odd, $|f_a(K)| = 2^{m-1} < 2^m$ by
+part~(b); if $m = 2k \ge 4$ is even, $\sum_{x \in K} f_a(x)^{4^k - 7} = a^{u_2} \ne 0$ by part~(c),
+violating Hermite's criterion; if $m = 2$ ($K = \F_4$), then $f_a(x) = x^2 + a x^2 = (1 + a) x^2$,
+which is zero when $a = 1$ (the sole cube in $\F_4^*$) and a bijection when
+$a \in \F_4^* \setminus \{1\}$ (the two non-cubes in $\F_4^*$). \qed
+
+\section{Fourth Walsh--Hadamard Moments and Second-Order Derivatives}\label{sec:walsh}
+
+Let $|K| = q = 2^m$ ($m \ge 2$) and $f : K \to K$. Expanding $W_f(u, v)^4$ and summing over
+$(u, v) \in K \times K$ by character orthogonality yields the Chabaud--Vaudenay
+identity~\cite{carlet2021,carlet1998,chabaud1995}
+\begin{equation}\label{eq:cv-quad}
+\begin{aligned}
+\sum_{(u, v) \in K \times K} W_f(u, v)^4
+= q^2 \bigl|\bigl\{&(x_1, x_2, x_3, x_4) \in K^4 : x_1 + x_2 + x_3 + x_4 = 0, \\
+&f(x_1) + f(x_2) + f(x_3) + f(x_4) = 0\bigr\}\bigr|.
+\end{aligned}
+\end{equation}
+Grouping~\eqref{eq:cv-quad} by $d = x_1 + x_2 = x_3 + x_4 \in K$, the slice $d = 0$ contributes
+$q^4 = W_f(0, 0)^4$ (while $W_f(u, 0) = 0$ for $u \in K^*$, and pairs $(0, v)$ with $v \in K^*$
+remain in the nontrivial sum), and the slices $d \in K^*$ contribute
+$\sum_{d \in K^*,\, b \in K} \delta_f(d, b)^2 = \sum_{i \ge 0} i^2 \omega_i(f)$, giving
+\begin{equation}\label{eq:cv-spec}
+\sum_{(u, v) \in K \times K} W_f(u, v)^4 - q^4
+= \sum_{u \in K} \sum_{v \in K^*} W_f(u, v)^4 = q^2 \sum_{i \ge 0} i^2 \omega_i(f).
+\end{equation}
+
+\begin{enumerate}
+\item \emph{Odd dimensions $m \ge 3$.} Substituting Theorem~\ref{thm:odd} into~\eqref{eq:cv-spec}
+  gives
+  \begin{equation}\label{eq:odd-m2}
+  4 \, \omega_2(f_a) + 16 \, \omega_4(f_a)
+  = 4 \cdot 2^{2m-2} + 16 \cdot 2^{m-2}(2^{m-1} - 1) = 2^m (3 \cdot 2^m - 4),
+  \end{equation}
+  proving~\eqref{eq:walsh-odd}. By Parseval's identity,
+  $\sum_{u \in K,\, v \in K^*} W_{f_a}(u, v)^2 = 2^{2m}(2^m - 1)$, so
+  $M = \max_{u \in K,\, v \in K^*} W_{f_a}(u, v)^2$ obeys
+  \begin{equation}\label{eq:peak-ineq}
+  2^{3m}(3 \cdot 2^m - 4) = \sum_{u \in K} \sum_{v \in K^*} W_{f_a}(u, v)^4
+  \le M \cdot 2^{2m}(2^m - 1),
+  \end{equation}
+  whence $M \ge 3 \cdot 2^m - 2^m / (2^m - 1) > 3 \cdot 2^m - 2$ from~\eqref{eq:peak-ineq}. Since
+  $W_{f_a}(u, v)$ is even, both $M$ and $3 \cdot 2^m$ are divisible by $4$ ($m \ge 3$), forcing
+  $M \ge 3 \cdot 2^m$ (in contrast to the almost-bent moment $2^{3m}(2^{m+1} - 2)$ and peak
+  $2^{m+1}$~\cite{carlet1998,chabaud1995}).
+\item \emph{Even dimensions $m = 2k \ge 2$.} Substituting~\eqref{eq:even-cube}
+  and~\eqref{eq:even-noncube} into $4 \, \omega_2 + 16 \, \omega_4 + 36 \, \omega_6$ yields
+  $3 \cdot 16^k + 2 \cdot 4^k + 6 t_k U_k - 2 t_k - 24$ for cubes and
+  $3 \cdot 16^k + 2 \cdot 4^k - 3 t_k U_k + t_k$ for non-cubes; multiplying by $q^2 = 16^k$
+  in~\eqref{eq:cv-spec} proves~\eqref{eq:walsh-even}.
+\item \emph{Vanishing nontrivial second-order derivatives for odd $m \ge 3$.} Bijecting
+  $\mathcal{Z}_2(f_a) = \{(c, d, x) \in K^3 : c \ne 0,\, d \ne 0,\, c \ne d,\,
+  f_a(x) + f_a(x + c) + f_a(x + d) + f_a(x + c + d) = 0\}$ via $(c, d, x) \mapsto (c, x, x + d)$
+  and grouping by $(c, f_a(x + c) + f_a(x))$ gives, by Theorem~\ref{thm:odd}
+  and~\eqref{eq:odd-m2},
+  \begin{equation}\label{eq:z2}
+  |\mathcal{Z}_2(f_a)| = \sum_{i \ge 0} i(i - 2) \, \omega_i(f_a)
+  = 8 \, \omega_4(f_a) = 8 \cdot 2^{m-2}(2^{m-1} - 1) = 2^m(2^m - 2),
+  \end{equation}
+  yielding~\eqref{eq:z2} and completing the proof of Theorem~\ref{thm:walsh}. \qed
+\end{enumerate}
+
+\section{Explicit Numerical Values and Formalization Verification}\label{sec:tables}
+
+\subsection{Reference numerical tables}\label{subsec:tables}
+
+Table~\ref{tab:lucas} lists $U_k$ (with $U_0 = 2$), $k(K; w) = (-1)^{k+1} U_k$ at $w^2 + w = 1$,
+$|E_w(K)| = 4^k + 1 - U_k$, the Carlitz cubic trace sums $S_{\mathrm{cube}} = -2(-2)^k$ and
+$S_{\mathrm{non}} = (-2)^k$, and the Hasse--Weil threshold $2 \cdot 2^k$ for $1 \le k \le 8$.
+Table~\ref{tab:odd} displays the odd-dimension invariants of $f_a$ ($a \in K^*$) for
+$m \in \{3, 5, 7, 9, 11\}$, including $M_4(f_a) = 2^{3m}(3 \cdot 2^m - 4)$. Table~\ref{tab:even}
+displays the even-dimension spectra $(\omega_0, \omega_2, \omega_4, \omega_6)$, uniformity
+$\delta(f_a)$, and scaled fourth moment $M_4(f_a) / 16^k = \sum_i i^2 \omega_i(f_a)$ for
+$1 \le k \le 5$ in both the cube and non-cube regimes.
+
+\begin{table}[ht]
+\centering
+\caption{Kloosterman--Lucas numbers, punctured binary Kloosterman sums, projective elliptic point
+counts, and Carlitz cubic trace sums for $1 \le k \le 8$.}\label{tab:lucas}
+{\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$k$ & $m$ & $q = 4^k$ & $U_k$ & $k(K; w)$ & $|E_w(K)|$ & $S_{\mathrm{cube}}$ & $S_{\mathrm{non}}$ & $2 \cdot 2^k$ \\
+\midrule
+$1$ & $2$  & $4$     & $-1$   & $-1$  & $6$     & $4$    & $-2$   & $4$ \\
+$2$ & $4$  & $16$    & $-7$   & $7$   & $24$    & $-8$   & $4$    & $8$ \\
+$3$ & $6$  & $64$    & $11$   & $11$  & $54$    & $16$   & $-8$   & $16$ \\
+$4$ & $8$  & $256$   & $17$   & $-17$ & $240$   & $-32$  & $16$   & $32$ \\
+$5$ & $10$ & $1024$  & $-61$  & $-61$ & $1086$  & $64$   & $-32$  & $64$ \\
+$6$ & $12$ & $4096$  & $-7$   & $7$   & $4104$  & $-128$ & $64$   & $128$ \\
+$7$ & $14$ & $16384$ & $251$  & $251$ & $16134$ & $256$  & $-128$ & $256$ \\
+$8$ & $16$ & $65536$ & $-223$ & $223$ & $65760$ & $-512$ & $256$  & $512$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Odd-dimension differential spectra, image sizes, second-order zero-derivative counts,
+peak-square bounds, and nontrivial fourth Walsh moments of $f_a$ ($a \in K^*$).}\label{tab:odd}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$m$ & $q = 2^m$ & $\omega_0(f_a)$ & $\omega_2(f_a)$ & $\omega_4(f_a)$ & $|f_a(K)|$ & $|\mathcal{Z}_2(f_a)|$ & $3 \cdot 2^m$ & $M_4(f_a)$ \\
+\midrule
+$3$  & $8$    & $34$      & $16$      & $6$      & $4$    & $48$      & $24$   & $10240$ \\
+$5$  & $32$   & $616$     & $256$     & $120$    & $16$   & $960$     & $96$   & $3014656$ \\
+$7$  & $128$  & $10144$   & $4096$    & $2016$   & $64$   & $16128$   & $384$  & $796917760$ \\
+$9$  & $512$  & $163456$  & $65536$   & $32640$  & $256$  & $261120$  & $1536$ & $205621559296$ \\
+$11$ & $2048$ & $2619904$ & $1048576$ & $523776$ & $1024$ & $4190208$ & $6144$ & $52742198394880$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Even-dimension differential spectra, differential uniformities, and scaled fourth Walsh
+moments $M_4(f_a) / 16^k$ in both cubic coset regimes for $1 \le k \le 5$.}\label{tab:even}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrlrrrrrr@{}}
+\toprule
+$k$ & $m$ & $q = 4^k$ & Class of $a$ & $\omega_0(f_a)$ & $\omega_2(f_a)$ & $\omega_4(f_a)$ & $\omega_6(f_a)$ & $\delta(f_a)$ & $M_4(f_a)/16^k$ \\
+\midrule
+$1$ & $2$  & $4$    & cube     & $9$      & $0$      & $3$   & $0$     & $4$ & $48$ \\
+$1$ & $2$  & $4$    & non-cube & $9$      & $0$      & $3$   & $0$     & $4$ & $48$ \\
+$2$ & $4$  & $16$   & cube     & $135$    & $90$     & $15$  & $0$     & $4$ & $600$ \\
+$2$ & $4$  & $16$   & non-cube & $156$    & $63$     & $6$   & $15$    & $6$ & $888$ \\
+$3$ & $6$  & $64$   & cube     & $2343$   & $1512$   & $27$  & $150$   & $6$ & $11880$ \\
+$3$ & $6$  & $64$   & non-cube & $2412$   & $1404$   & $36$  & $180$   & $6$ & $12672$ \\
+$4$ & $8$  & $256$  & cube     & $38367$  & $23976$  & $147$ & $2790$  & $6$ & $198696$ \\
+$4$ & $8$  & $256$  & non-cube & $38160$  & $24300$  & $120$ & $2700$  & $6$ & $196320$ \\
+$5$ & $10$ & $1024$ & cube     & $612639$ & $390240$ & $483$ & $44190$ & $6$ & $3159528$ \\
+$5$ & $10$ & $1024$ & non-cube & $611184$ & $392400$ & $528$ & $43440$ & $6$ & $3141888$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Machine-checked formalization and declaration index}\label{subsec:lean}
+
+All definitions and theorems of Sections~\ref{sec:intro}--\ref{sec:walsh} are formalized and
+machine-verified in Lean~4 with Mathlib in \leandecl{Arxiv261204615.lean}, importing solely
+\leandecl{Mathlib.FieldTheory.Finite.Trace}, with zero unproved assumptions and depending only on
+the axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}. Every public
+definition ($11$) and exported theorem ($19$) in namespace \leandecl{Arxiv261204615} is indexed in
+ascending source order below:
+
+{\raggedright
+\begin{itemize}
+\item \leandecl{invQuintic} (\texttt{\#L38}) and \leandecl{invQuinticParam} (\texttt{\#L43}): the
+  map $f_1(x) = x^{2^m - 2} + x^5$ and the parametric family $f_a(x) = x^{2^m - 2} + a x^5$.
+\item \leandecl{diffMult} (\texttt{\#L48}), \leandecl{diffSpectrum} (\texttt{\#L53}), and
+  \leandecl{diffUniformity} (\texttt{\#L57}): multiplicity $\delta_f(d, b)$, differential spectrum
+  $\omega_i(f)$, and differential uniformity $\delta(f)$.
+\item \leandecl{IsCubeElem} (\texttt{\#L61}), \leandecl{dicksonFive} (\texttt{\#L66}), and
+  \leandecl{kloostermanLucas} (\texttt{\#L72}): cube predicate $\exists\, y,\, y^3 = a$, fifth
+  Dickson polynomial $D_5(w)$, and sequence $U_k$.
+\item \leandecl{traceSign} (\texttt{\#L79}), \leandecl{binaryKloosterman} (\texttt{\#L85}), and
+  \leandecl{walshCoeff} (\texttt{\#L90}): additive character $\psi_K$, punctured Kloosterman sum
+  $k(K; a)$, and Walsh--Hadamard transform $W_f(u, v)$.
+\item \leandecl{kloostermanLucas\_norm\_identity} (\texttt{\#L98}) and
+  \leandecl{kloostermanLucas\_abs\_lt} (\texttt{\#L111}): norm relation~\eqref{eq:norm-id} and
+  strict inequality~\eqref{eq:hasse-weil}.
+\item \leandecl{diffSpectrum\_odd\_param} (\texttt{\#L1047}), \leandecl{diffSpectrum\_odd}
+  (\texttt{\#L1435}), and \leandecl{diffSpectrum\_odd\_galoisField} (\texttt{\#L1474}):
+  Theorem~\ref{thm:odd} for all $a \in K^*$, for $f_1$ in both subtracted and factored forms
+  (proving Remark~8.10 of~\cite{calderini2026}), and on $\mathrm{GF}(2^m)$.
+\item \leandecl{carlitz\_kloosterman\_recurrence} (\texttt{\#L2715}),
+  \leandecl{binaryKloosterman\_f4\_ext} (\texttt{\#L3077}), \leandecl{elliptic\_f4\_point\_count}
+  (\texttt{\#L3245}), and \leandecl{carlitz\_cubic\_trace\_sum} (\texttt{\#L3566}):
+  Theorem~\ref{thm:carlitz-rec}, Corollary~\ref{cor:f4}, and Theorem~\ref{thm:cubic-sum}.
+\item \leandecl{diffSpectrum\_even\_cube} (\texttt{\#L5845}),
+  \leandecl{diffSpectrum\_even\_noncube} (\texttt{\#L5868}), and
+  \leandecl{diffUniformity\_complete} (\texttt{\#L5917}): Theorem~\ref{thm:even}(a)--(b) and
+  Theorem~\ref{thm:unif}.
+\item \leandecl{dicksonFive\_bijective\_odd} (\texttt{\#L6050}),
+  \leandecl{invQuinticParam\_strictly\_two\_to\_one\_odd} (\texttt{\#L6181}),
+  \leandecl{hermite\_power\_sum\_even} (\texttt{\#L6419}), and
+  \leandecl{invQuinticParam\_bijective\_iff} (\texttt{\#L6666}): Theorem~\ref{thm:perm}(a)--(d).
+\item \leandecl{walsh\_fourth\_moment\_odd} (\texttt{\#L6915}),
+  \leandecl{walsh\_fourth\_moment\_even} (\texttt{\#L7055}), and
+  \leandecl{second\_deriv\_zero\_count\_odd} (\texttt{\#L7101}): Theorem~\ref{thm:walsh}(a)--(b).
+\end{itemize}\par}
+
+\begin{thebibliography}{99}
+
+\bibitem{berlekamp1967}
+E.~R. Berlekamp, H.~Rumsey, and G.~Solomon, \emph{On the solution of algebraic equations over
+finite fields}, Inform. and Control \textbf{10} (1967), no.~6, 553--564.
+\url{https://doi.org/10.1016/S0019-9958(67)91016-9}
+
+\bibitem{biham1991}
+E.~Biham and A.~Shamir, \emph{Differential cryptanalysis of DES-like cryptosystems}, J. Cryptology
+\textbf{4} (1991), no.~1, 3--72. \url{https://doi.org/10.1007/BF00630563}
+
+\bibitem{blondeau2010}
+C.~Blondeau, A.~Canteaut, and P.~Charpin, \emph{Differential properties of power functions}, Proc.
+2010 IEEE Internat. Sympos. Inform. Theory (ISIT), 2010, pp.~2478--2482.
+\url{https://doi.org/10.1109/ISIT.2010.5513437}
+
+\bibitem{calderini2021}
+Marco Calderini, \emph{Differentially low uniform permutations from known 4-uniform functions}, Des.
+Codes Cryptogr. \textbf{89} (2021), no.~1, 33--52.
+\url{https://doi.org/10.1007/s10623-020-00807-x}
+
+\bibitem{calderini2026}
+Marco Calderini, \emph{On the Differential 4-Uniformity of Polynomial Perturbations of the Inverse
+Function}, arXiv preprint, December 2, 2026. \url{https://arxiv.org/abs/2612.04615}
+
+\bibitem{carlet2021}
+C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge Univ. Press,
+Cambridge, 2021. \url{https://doi.org/10.1017/9781108606806}
+
+\bibitem{carlet1998}
+C.~Carlet, P.~Charpin, and V.~Zinoviev, \emph{Codes, bent functions and permutations suitable for
+DES-like cryptosystems}, Des. Codes Cryptogr. \textbf{15} (1998), no.~2, 125--156.
+\url{https://doi.org/10.1023/A:1008344232130}
+
+\bibitem{carlitz1969}
+L.~Carlitz, \emph{Kloosterman sums and finite field extensions}, Acta Arith. \textbf{16} (1969),
+no.~2, 179--194. \url{https://doi.org/10.4064/aa-16-2-179-194}
+
+\bibitem{carlitz1979}
+L.~Carlitz, \emph{Explicit evaluation of certain exponential sums}, Math. Scand. \textbf{44}
+(1979), 5--16. \url{https://doi.org/10.7146/math.scand.a-11793}
+
+\bibitem{chabaud1995}
+F.~Chabaud and S.~Vaudenay, \emph{Links between differential and linear cryptanalysis}, Advances in
+Cryptology -- EUROCRYPT '94, Lecture Notes in Comput. Sci., vol.~950, Springer, Berlin, 1995,
+pp.~356--365. \url{https://doi.org/10.1007/BFb0053450}
+
+\bibitem{lachaud1990}
+G.~Lachaud and J.~Wolfmann, \emph{The weights of the orthogonals of the extended quadratic binary
+Goppa codes}, IEEE Trans. Inform. Theory \textbf{36} (1990), no.~3, 686--692.
+\url{https://doi.org/10.1109/18.54892}
+
+\bibitem{leander2011}
+G.~Leander and F.~Rodier, \emph{Bounds on the degree of APN polynomials: the case of
+$x^{-1} + g(x)$}, Des. Codes Cryptogr. \textbf{59} (2011), no.~1--3, 207--222.
+\url{https://doi.org/10.1007/s10623-010-9456-y}
+
+\bibitem{lidl1997}
+R.~Lidl and H.~Niederreiter, \emph{Finite Fields}, 2nd ed., Encyclopedia Math. Appl., vol.~20,
+Cambridge Univ. Press, Cambridge, 1997. \url{https://doi.org/10.1017/CBO9780511525926}
+
+\bibitem{mesnager2019}
+S.~Mesnager and L.~Qu, \emph{On two-to-one mappings over finite fields}, IEEE Trans. Inform. Theory
+\textbf{65} (2019), no.~12, 7884--7895. \url{https://doi.org/10.1109/TIT.2019.2933832}
+
+\bibitem{nyberg1994}
+K.~Nyberg, \emph{Differentially uniform mappings for cryptography}, Advances in Cryptology --
+EUROCRYPT '93, Lecture Notes in Comput. Sci., vol.~765, Springer, Berlin, 1994, pp.~55--64.
+\url{https://doi.org/10.1007/3-540-48285-7_6}
+
+\end{thebibliography}
+
+\end{document}

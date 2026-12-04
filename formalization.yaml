@@ -1,0 +1,293 @@
+version: "v0.4"
+
+project:
+  name: "arxiv-2612-04615"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/arxiv_2612_04615.tex resolving the odd-dimension differential-spectrum
+    conjecture (Remark 8.10 and the differential-spectrum part of Section 10.1,
+    Open Problem 5) and the even-dimension non-permutation problem (Section 9)
+    of Marco Calderini (arXiv:2612.04615, December 2, 2026) for the perturbed
+    binary inverse functions f_a(x) = x^(2^m - 2) + a * x^5 over finite fields K
+    of cardinality 2^m with a != 0: for every odd m >= 3, f_a has the
+    three-valued differential spectrum omega_0 = 2^(m - 2) * (5 * 2^(m - 1) - 3),
+    omega_2 = 2^(2 * m - 2), and omega_4 = 2^(m - 2) * (2^(m - 1) - 1) (also
+    instantiated on GaloisField 2 m). Also establishes exact four-valued
+    differential spectra (omega_0, omega_2, omega_4, omega_6) in all even
+    dimensions m = 2 * k >= 2 in both cube and non-cube regimes via the
+    Kloosterman-Lucas sequence U_0 = 2, U_1 = -1, U_{k+2} = -U_{k+1} - 4 * U_k
+    and self-contained proofs of Carlitz's binary Kloosterman extension
+    recurrence, the elliptic point count 4^k + 1 - U_k, Carlitz's cubic trace
+    sums, and a hybrid Artin-Schreier-Kummer sum; classifies the differential
+    uniformity delta(f_a) in {4, 6} for all m >= 2; proves bijectivity of the
+    fifth Dickson polynomial D_5(w) = w^5 + w^3 + w for odd m, strict two-to-one
+    fibers with a fixed-point-free involution for odd m >= 3, the monomial
+    Hermite power sum sum_x f_a(x)^(4^k - 7) = a^(2 * (4^k - 1) / 3 - 1) for
+    k >= 2, and bijectivity of f_a iff m = 2 and a is a non-cube; and derives
+    the exact fourth Walsh-Hadamard moments for all m >= 2 and vanishing
+    nontrivial second-order derivative counts for odd m >= 3.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "cs.IT"]
+  msc2020: ["11T71", "11L05", "11T06", "11T23", "94A60"]
+
+sources:
+  - title: "Complete Differential Spectra, Mapping Properties, and Walsh Moments of Quintic Perturbations of the Binary Inverse Function"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/arxiv_2612_04615.tex"
+    relationship: "other"
+    note: "Complete proofs of the odd-dimension differential-spectrum conjecture (Remark 8.10 and the differential-spectrum portion of Open Problem 5) and the even-dimension non-permutation problem (Section 9) of Marco Calderini (arXiv:2612.04615), exact even-dimension cube and non-cube differential spectra via first-principles proofs of Carlitz's binary Kloosterman extension recurrence and cubic trace sums, complete differential uniformity and permutation classifications, strict two-to-one Dickson structure, monomial Hermite power sum, and exact fourth Walsh-Hadamard moments, formalized in Lean 4 with companion AMS paper (paper/arxiv_2612_04615.tex, paper/arxiv_2612_04615.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "On the Differential 4-Uniformity of Polynomial Perturbations of the Inverse Function"
+    authors:
+      - "Marco Calderini"
+    id: "arXiv:2612.04615"
+    type: "preprint"
+    location: "arXiv preprint, https://arxiv.org/abs/2612.04615 (December 2, 2026)"
+    relationship: "background"
+    note: "Studies polynomial perturbations of the binary inverse function, poses the odd-dimension differential-spectrum conjecture for f_1(x) = x^(2^m - 2) + x^5 in Remark 8.10 and Section 10.1 Open Problem 5 (whose nonlinearity part remains open), and records the even-dimension non-cube non-permutation observation in Section 9."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Kloosterman sums and finite field extensions"
+    authors:
+      - "L. Carlitz"
+    id: "https://doi.org/10.4064/aa-16-2-179-194"
+    type: "paper"
+    location: "Acta Arithmetica 16 (1969), no. 2, 179-194, https://doi.org/10.4064/aa-16-2-179-194"
+    relationship: "background"
+    note: "Background reference for the second-order binary Kloosterman sum extension recurrence proved from first principles in Section 4."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Explicit evaluation of certain exponential sums"
+    authors:
+      - "L. Carlitz"
+    id: "https://doi.org/10.7146/math.scand.a-11793"
+    type: "paper"
+    location: "Mathematica Scandinavica 44 (1979), 5-16, https://doi.org/10.7146/math.scand.a-11793"
+    relationship: "background"
+    note: "Background reference for the characteristic-two cubic trace sum evaluations proved in Section 5."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  completeness: "complete"
+  scope_summary: >-
+    Complete axiom-clean Lean 4 formalization of all 19 exported theorems and
+    11 tactic-free public definitions in namespace Arxiv261204615 (importing
+    solely Mathlib.FieldTheory.Finite.Trace): discriminant -15 norm identity
+    and strict Hasse-Weil bound for the Kloosterman-Lucas sequence; odd-m
+    three-valued differential spectrum of f_a(x) = x^(2^m - 2) + a * x^5 for all
+    a != 0, specialization to f_1 resolving Remark 8.10 of arXiv:2612.04615, and
+    GaloisField 2 m instantiation; Carlitz binary Kloosterman extension
+    recurrence, F_{4^k} Kloosterman and elliptic curve point-count evaluations,
+    and Carlitz cubic trace sums; exact even-dimension cube and non-cube
+    four-valued differential spectra and complete 4-versus-6 differential
+    uniformity classification; fifth Dickson polynomial bijectivity, strict
+    two-to-one fibers with fixed-point-free involution, monomial Hermite power
+    sum, and permutation characterization; and exact fourth Walsh-Hadamard
+    moments and odd-dimension vanishing second-order derivative counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        Proofs of the odd- and even-dimension differential spectra, Carlitz
+        Kloosterman extension recurrence and cubic trace sums, differential
+        uniformity and permutation classifications, strict two-to-one Dickson
+        structure, monomial Hermite power sum, fourth Walsh-Hadamard moments,
+        and vanishing second-order derivative count for f_a(x) = x^(2^m - 2) +
+        a * x^5, Lean 4 formalization in Arxiv261204615.lean, and companion
+        exposition paper/arxiv_2612_04615.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified all 11 public definitions and 19 exported theorem statements
+    against Remark 8.10, Section 9, and Section 10.1 Open Problem 5 of
+    arXiv:2612.04615 and Sections 1-9 of paper/arxiv_2612_04615.tex,
+    independently verified all 217 entries of Tables 1-3, equations (1)-(51),
+    and direct GF(2^m) differential spectra, Walsh moments, nonlinearities, and
+    Hermite sums in Python, checked zero-sorry and standard-axiom-only
+    compilation under mathlibStandardSet linters at default heartbeat limits,
+    verified Challenge.lean against Solution.lean with comparator, and checked
+    exact line alignment with paper/arxiv_2612_04615.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Arxiv261204615.lean"
+    description: >-
+      Self-contained definitions and proofs of the odd- and even-dimension
+      differential spectra, Carlitz Kloosterman and cubic trace sums,
+      differential uniformity and permutation classifications, strict two-to-one
+      Dickson structure, monomial Hermite power sum, and fourth Walsh-Hadamard
+      moments of f_a(x) = x^(2^m - 2) + a * x^5 over finite fields of size 2^m.
+  - path: "Challenge.lean"
+    description: >-
+      Statement-only challenge module containing all 11 tactic-free public
+      definitions and 19 exported theorem signatures for comparator
+      verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution entrypoint re-exporting Arxiv261204615 for comparator
+      verification.
+
+alignment:
+  fidelity: "exact"
+  definitions:
+    - lean: "Arxiv261204615.invQuintic"
+      source: "Section 1.1, eq. (2), and Section 9.2 of paper/arxiv_2612_04615.tex; arXiv:2612.04615"
+      note: "The perturbed binary inverse map f_1(x) = x^(2^m - 2) + x^5 on K."
+    - lean: "Arxiv261204615.invQuinticParam"
+      source: "Section 1.1, eq. (2), and Section 9.2 of paper/arxiv_2612_04615.tex; arXiv:2612.04615"
+      note: "The parametric perturbed binary inverse family f_a(x) = x^(2^m - 2) + a * x^5 on K."
+    - lean: "Arxiv261204615.diffMult"
+      source: "Section 1.1, eq. (1), and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Differential multiplicity delta_f(d, b) = |{x in K : f(x + d) + f(x) = b}|."
+    - lean: "Arxiv261204615.diffSpectrum"
+      source: "Section 1.1, eq. (1), and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Differential spectrum entry omega_i(f) counted over all (d, b) in K^* x K."
+    - lean: "Arxiv261204615.diffUniformity"
+      source: "Section 1.1 and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Differential uniformity delta(f) = max_{d != 0, b} delta_f(d, b)."
+    - lean: "Arxiv261204615.IsCubeElem"
+      source: "Section 1.2 and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Cube predicate asserting a = y^3 for some y in K."
+    - lean: "Arxiv261204615.dicksonFive"
+      source: "Section 1.2 and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Fifth binary Dickson polynomial D_5(w) = w^5 + w^3 + w."
+    - lean: "Arxiv261204615.kloostermanLucas"
+      source: "Section 1.2, eq. (5), and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Kloosterman-Lucas sequence U_0 = 2, U_1 = -1, U_{k+2} = -U_{k+1} - 4 * U_k."
+    - lean: "Arxiv261204615.traceSign"
+      source: "Section 1.2 and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Canonical additive character psi_K(x) = (-1)^Tr_K(x) in {1, -1}."
+    - lean: "Arxiv261204615.binaryKloosterman"
+      source: "Section 4, eq. (23), and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Punctured binary Kloosterman sum k(K; a) = sum_{x != 0} psi_K(x + a * x^(-1))."
+    - lean: "Arxiv261204615.walshCoeff"
+      source: "Theorem 1.5 and Section 9.2 of paper/arxiv_2612_04615.tex"
+      note: "Walsh-Hadamard transform coefficient W_f(u, v) = sum_{x in K} psi_K(u * x + v * f(x))."
+  statements:
+    - lean: "Arxiv261204615.kloostermanLucas_norm_identity"
+      source: "Section 2.1, eq. (12), and Section 9.2 of paper/arxiv_2612_04615.tex"
+      kind: "lemma"
+      role: "supporting"
+      note: "Discriminant -15 quadratic norm identity (2 * U_{k+1} + U_k)^2 + 15 * U_k^2 = 60 * 4^k."
+    - lean: "Arxiv261204615.kloostermanLucas_abs_lt"
+      source: "Section 2.1, eq. (14), and Section 9.2 of paper/arxiv_2612_04615.tex"
+      kind: "lemma"
+      role: "supporting"
+      note: "Strict Hasse-Weil inequality |U_k| < 2 * 2^k for all k >= 1."
+    - lean: "Arxiv261204615.diffSpectrum_odd_param"
+      source: "Theorem 1.1 and Section 3 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Exact three-valued differential spectrum of f_a over K of size 2^m for all odd m >= 3 and a != 0."
+    - lean: "Arxiv261204615.diffSpectrum_odd"
+      source: "Theorem 1.1 and Section 3 of paper/arxiv_2612_04615.tex; Remark 8.10 of arXiv:2612.04615"
+      kind: "theorem"
+      role: "main"
+      note: "Exact three-valued differential spectrum of f_1 for all odd m >= 3, proving Remark 8.10 of arXiv:2612.04615."
+    - lean: "Arxiv261204615.diffSpectrum_odd_galoisField"
+      source: "Theorem 1.1 and Section 3 of paper/arxiv_2612_04615.tex"
+      kind: "corollary"
+      role: "supporting"
+      note: "Concrete instantiation of Theorem 1.1 on GaloisField 2 m for every odd m >= 3."
+    - lean: "Arxiv261204615.carlitz_kloosterman_recurrence"
+      source: "Theorem 4.1 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "supporting"
+      note: "Carlitz second-order extension recurrence for punctured binary Kloosterman sums over finite fields of characteristic two."
+    - lean: "Arxiv261204615.binaryKloosterman_f4_ext"
+      source: "Corollary 4.2 of paper/arxiv_2612_04615.tex"
+      kind: "corollary"
+      role: "supporting"
+      note: "Exact evaluation k(K; w) = (-1)^(k + 1) * U_k over K of size 4^k for w^2 + w = 1."
+    - lean: "Arxiv261204615.elliptic_f4_point_count"
+      source: "Corollary 4.2 of paper/arxiv_2612_04615.tex"
+      kind: "corollary"
+      role: "supporting"
+      note: "Projective point count 4^k + 1 - U_k for y^2 + x * y = x^3 + w * x^2 + w^2 over K of size 4^k."
+    - lean: "Arxiv261204615.carlitz_cubic_trace_sum"
+      source: "Theorem 5.1 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "supporting"
+      note: "Carlitz cubic trace sums -2 * (-2)^k and (-2)^k over K of size 4^k."
+    - lean: "Arxiv261204615.diffSpectrum_even_cube"
+      source: "Theorem 1.2(a) and Section 6.1 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Exact four-valued differential spectrum of f_a over K of size 4^k when a is a nonzero cube."
+    - lean: "Arxiv261204615.diffSpectrum_even_noncube"
+      source: "Theorem 1.2(b) and Section 6.1 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Exact four-valued differential spectrum of f_a over K of size 4^k when a is a non-cube."
+    - lean: "Arxiv261204615.diffUniformity_complete"
+      source: "Theorem 1.3 and Section 6.2 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Complete 4-versus-6 differential uniformity classification of f_a for all m >= 2 and a != 0."
+    - lean: "Arxiv261204615.dicksonFive_bijective_odd"
+      source: "Theorem 1.4(a) and Section 7.1 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "supporting"
+      note: "Bijectivity of the fifth Dickson polynomial D_5(w) = w^5 + w^3 + w on K of size 2^m for all odd m >= 1."
+    - lean: "Arxiv261204615.invQuinticParam_strictly_two_to_one_odd"
+      source: "Theorem 1.4(b) and Section 7.1 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Strict two-to-one property, image cardinality 2^(m - 1), and fixed-point-free fiber involution of f_a for odd m >= 3."
+    - lean: "Arxiv261204615.hermite_power_sum_even"
+      source: "Theorem 1.4(c) and Section 7.2 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Monomial Hermite power sum sum_x f_a(x)^(4^k - 7) = a^(2 * (4^k - 1) / 3 - 1) over K of size 4^k for k >= 2."
+    - lean: "Arxiv261204615.invQuinticParam_bijective_iff"
+      source: "Theorem 1.4(d) and Section 7.2 of paper/arxiv_2612_04615.tex; Section 9 of arXiv:2612.04615"
+      kind: "theorem"
+      role: "main"
+      note: "Complete permutation characterization for m >= 2 and a != 0: f_a is bijective iff m = 2 and a is a non-cube."
+    - lean: "Arxiv261204615.walsh_fourth_moment_odd"
+      source: "Theorem 1.5(a) and Section 8 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Exact fourth Walsh-Hadamard moment 2^(3 * m) * (3 * 2^m - 4) and peak square >= 3 * 2^m for odd m >= 3."
+    - lean: "Arxiv261204615.walsh_fourth_moment_even"
+      source: "Theorem 1.5(b) and Section 8 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "main"
+      note: "Exact fourth Walsh-Hadamard moments of f_a over K of size 4^k in cube and non-cube regimes."
+    - lean: "Arxiv261204615.second_deriv_zero_count_odd"
+      source: "Theorem 1.5(a) and Section 8 of paper/arxiv_2612_04615.tex"
+      kind: "theorem"
+      role: "supporting"
+      note: "Exact count 2^m * (2^m - 2) of vanishing nontrivial second-order derivatives of f_a for odd m >= 3."
